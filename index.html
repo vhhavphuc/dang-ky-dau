@@ -1170,7 +1170,19 @@
         fuelForm.addEventListener("submit", function (e) {
             e.preventDefault();
 
-            const isXn = plateNumber.value.startsWith("XN");
+            const selectedPlate = plateNumber.value.trim();
+            const isPlateInList = cars.some(car =>
+                String(car.plateNumber || "").trim() === selectedPlate
+            );
+
+            if (!selectedPlate || !isPlateInList) {
+                alert("Vui lòng chọn biển số xe hợp lệ trong danh sách.");
+                plateNumber.value = "";
+                plateNumber.focus();
+                return;
+            }
+
+            const isXn = selectedPlate.startsWith("XN");
 
             if (!isXn && !prevKm.value) {
                 alert("Vui lòng nhập Số Km cuối ngày trước khi đăng ký.");
