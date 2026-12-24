@@ -157,10 +157,9 @@
                 <form id="fuelForm">
                     <label id="FuelDateLabel">Ngày cần lấy dầu <span id="FuelDateShow"></span></label>
                     <input id="fuelDate" type="date" required>
-                    <label for="driverName">Số thẻ lái xe đăng ký dầu</label>
-                    <input id="driverName" list="driverList" placeholder="Chọn hoặc nhập số thẻ / tên lái xe" autocomplete="off" required>
-                    <datalist id="driverList"></datalist>
-                    <div id="driverNameHint" class="driver-hint"></div>
+                    <select id="driverName" required>
+                        <option value="">Chọn số thẻ lái xe</option>
+                    </select>
                     <select id="plateNumber" required>
                         <option value="">Chọn biển số xe</option>
                     </select>
@@ -369,8 +368,6 @@
         const fuelForm = document.getElementById("fuelForm");
         const plateNumber = document.getElementById("plateNumber");
         const driverName = document.getElementById("driverName");
-        const driverList = document.getElementById("driverList");
-        const driverNameHint = document.getElementById("driverNameHint");
         const fuelAmount = document.getElementById("fuelAmount");
         const fuelDate = document.getElementById("fuelDate");
         const kDate = document.getElementById("kDate");
@@ -519,15 +516,7 @@
 
         fuelDate.addEventListener("change", updatePrevKmDate);
         plateNumber.addEventListener("change", updatePrevKmRequirement);
-        driverName.addEventListener("input", updateDriverHint);
-        driverName.addEventListener("change", updateDriverHint);
         updatePrevKmDate();
-
-        function updateDriverHint() {
-            const st = driverName.value.trim();
-            const foundName = driverMap[st];
-            driverNameHint.textContent = foundName ? ("👤 Lái xe: " + foundName) : "";
-        }
 
         // ===== JSONP Handler =====
         function jsonp(url, callback, onError) {
@@ -633,7 +622,8 @@
         }
 
         function populateDriverDatalist(list) {
-            let html = "";
+            const currentVal = driverName.value;
+            let html = '<option value="">Chọn số thẻ lái xe</option>';
             driverMap = {};
             for (let i = 0; i < list.length; i++) {
                 const d = list[i];
@@ -645,8 +635,8 @@
                     ? `<option value="${st}">${st} - ${name}</option>`
                     : `<option value="${st}">${st}</option>`;
             }
-            driverList.innerHTML = html;
-            updateDriverHint();
+            driverName.innerHTML = html;
+            if (currentVal) driverName.value = currentVal;
         }
 
         function populateCarDatalist(carList) {
@@ -842,7 +832,6 @@
                 alert(data.message || data);
                 if (data && data.status === "success") {
                     driverName.value = "";
-                    driverNameHint.textContent = "";
                     fuelAmount.value = "";
                     prevKm.value = "";
 
