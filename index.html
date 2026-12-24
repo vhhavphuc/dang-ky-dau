@@ -46,6 +46,7 @@
         .btn-refresh { background: #198754; }
         .btn-refresh:hover { background: #146c43; }
         .status-hint { color: #666; font-size: 13px; margin: 8px 0 0; }
+        .driver-hint { color: #198754; font-size: 13px; font-weight: 600; margin: -6px 0 10px; min-height: 18px; }
         .section-header {
             display: flex; align-items: center; justify-content: space-between;
             flex-wrap: wrap; gap: 10px; margin-bottom: 10px;
@@ -156,7 +157,10 @@
                 <form id="fuelForm">
                     <label id="FuelDateLabel">Ngày cần lấy dầu <span id="FuelDateShow"></span></label>
                     <input id="fuelDate" type="date" required>
-                    <input id="driverName" placeholder="Số thẻ lái xe đăng ký dầu" required>
+                    <label for="driverName">Số thẻ lái xe đăng ký dầu</label>
+                    <input id="driverName" list="driverList" placeholder="Chọn hoặc nhập số thẻ / tên lái xe" autocomplete="off" required>
+                    <datalist id="driverList"></datalist>
+                    <div id="driverNameHint" class="driver-hint"></div>
                     <select id="plateNumber" required>
                         <option value="">Chọn biển số xe</option>
                     </select>
@@ -322,10 +326,11 @@
 
     <script>
         const CONFIG = {
-            API: "https://script.google.com/macros/s/AKfycbw2apHBFPKt2aTItGHvGwfl_77vvbwaA8burmPa3dmm1YcztMW3F475WQEpp_bIIoAO/exec",
+            API: "https://script.google.com/macros/s/AKfycbxTKFOkiabzu9YMI32NxvgHdfsppYQjmQrJtmB-KmeraG9Dhm0q7aBZXvrmwsrxIjDg/exec",
             JSONP_TIMEOUT_MS: 25000,
             TABLE_LIMIT: 300,
-            CARS_STORAGE_KEY: "fuel_cars_cache_v1"
+            CARS_STORAGE_KEY: "fuel_cars_cache_v1",
+            DRIVERS_STORAGE_KEY: "fuel_drivers_cache_v1"
         };
 
         const MONTHS = ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12"];
@@ -334,6 +339,8 @@
         // State tách riêng theo từng tab / khối
         let cars = [];
         let carMap = {};
+        let drivers = [];
+        let driverMap = {};
         let lastKmByCar = {};
 
         let dangKyRecords = [];
@@ -362,6 +369,8 @@
         const fuelForm = document.getElementById("fuelForm");
         const plateNumber = document.getElementById("plateNumber");
         const driverName = document.getElementById("driverName");
+        const driverList = document.getElementById("driverList");
+        const driverNameHint = document.getElementById("driverNameHint");
         const fuelAmount = document.getElementById("fuelAmount");
         const fuelDate = document.getElementById("fuelDate");
         const kDate = document.getElementById("kDate");
@@ -510,7 +519,15 @@
 
         fuelDate.addEventListener("change", updatePrevKmDate);
         plateNumber.addEventListener("change", updatePrevKmRequirement);
+        driverName.addEventListener("input", updateDriverHint);
+        driverName.addEventListener("change", updateDriverHint);
         updatePrevKmDate();
+
+        function updateDriverHint() {
+            const st = driverName.value.trim();
+            const foundName = driverMap[st];
+            driverNameHint.textContent = foundName ? ("👤 Lái xe: " + foundName) : "";
+        }
 
         // ===== JSONP Handler =====
         function jsonp(url, callback, onError) {
@@ -597,6 +614,41 @@
             } catch (e) {}
         }
 
+        function loadDriversFromLocalStorage() {
+            try {
+                const raw = localStorage.getItem(CONFIG.DRIVERS_STORAGE_KEY);
+                if (!raw) return;
+                const parsed = JSON.parse(raw);
+                if (Array.isArray(parsed) && parsed.length > 0) {
+                    drivers = parsed;
+                    populateDriverDatalist(drivers);
+                }
+            } catch (e) {}
+        }
+
+        function saveDriversToLocalStorage(list) {
+            try {
+                localStorage.setItem(CONFIG.DRIVERS_STORAGE_KEY, JSON.stringify(list));
+            } catch (e) {}
+        }
+
+        function populateDriverDatalist(list) {
+            let html = "";
+            driverMap = {};
+            for (let i = 0; i < list.length; i++) {
+                const d = list[i];
+                if (!d || !d.st) continue;
+                const st = String(d.st).trim();
+                const name = d.name ? String(d.name).trim() : "";
+                driverMap[st] = name;
+                html += name
+                    ? `<option value="${st}">${st} - ${name}</option>`
+                    : `<option value="${st}">${st}</option>`;
+            }
+            driverList.innerHTML = html;
+            updateDriverHint();
+        }
+
         function populateCarDatalist(carList) {
             const currentPlate = plateNumber.value;
             const dataList1 = document.getElementById("filterPlateNumbers");
@@ -634,6 +686,7 @@
         // ===== LOAD FUNCTIONS THEO TỪNG TAB / KHỐI =====
         function initFormOnly() {
             loadCarsFromLocalStorage();
+            loadDriversFromLocalStorage();
             jsonp(CONFIG.API + "?action=getFormInit", "formInit", function () {
                 // Nếu chưa deploy bản ma.gs mới, chỉ cần lấy cars
                 jsonp(CONFIG.API + "?action=getCars", "loadCars");
@@ -696,6 +749,11 @@
                 cars = data.cars;
                 saveCarsToLocalStorage(cars);
                 populateCarDatalist(cars);
+                if (Array.isArray(data.drivers)) {
+                    drivers = data.drivers;
+                    saveDriversToLocalStorage(drivers);
+                    populateDriverDatalist(drivers);
+                }
                 lastKmByCar = data.lastKmByCar || {};
                 return;
             }
@@ -784,6 +842,7 @@
                 alert(data.message || data);
                 if (data && data.status === "success") {
                     driverName.value = "";
+                    driverNameHint.textContent = "";
                     fuelAmount.value = "";
                     prevKm.value = "";
 
