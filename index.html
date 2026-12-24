@@ -52,29 +52,54 @@
             flex-wrap: wrap; gap: 10px; margin-bottom: 10px;
         }
         .section-header h3 { margin: 0; }
-        table { width: 100%; border-collapse: collapse; table-layout: auto; }
-        tbody { display: block; max-height: 400px; overflow-y: auto; }
-        thead { display: table; width: 100%; table-layout: fixed; }
-        thead th {
-            position: sticky; top: 0; z-index: 10;
-            background: #2a5298; color: white;
+
+        /* Wrapper cho tất cả các bảng: kéo ngang mượt trên mobile + giữ cố định tiêu đề khi kéo dọc */
+        .table-wrap {
+            width: 100%;
+            max-height: 420px;
+            overflow: auto;
+            -webkit-overflow-scrolling: touch;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
         }
-        tbody tr { display: table; width: 100%; table-layout: fixed; }
-        th, td { padding: 8px; border-bottom: 1px solid #ddd; text-align: center; }
+        table {
+            width: 100%;
+            min-width: 720px;
+            border-collapse: separate;
+            border-spacing: 0;
+        }
+        thead th {
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            background: #2a5298;
+            color: white;
+            white-space: nowrap;
+        }
+        th, td {
+            padding: 10px 10px;
+            border-bottom: 1px solid #e5e7eb;
+            text-align: center;
+            white-space: nowrap;
+        }
+        tbody tr:hover { background-color: #f8fafc; }
+
         .card canvas { width: 100% !important; height: 260px !important; max-height: 320px; background: white; }
         #chartMonth { height: 260px !important; max-height: 320px; }
-        @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
         .tab {
-            position: sticky; top: 0; z-index: 20; overflow: hidden;
+            position: sticky; top: 0; z-index: 20;
+            display: flex;
             background: linear-gradient(135deg, #2a5298 0%, #1e3c72 100%);
             border: none; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
             border-radius: 8px 8px 0 0; margin-bottom: 0;
         }
         .tab button {
-            background-color: transparent; float: left; border: none; outline: none;
-            cursor: pointer; padding: 16px 24px; transition: background-color 0.2s ease, color 0.2s ease;
-            color: white; font-weight: 500; font-size: 14px; letter-spacing: 0.5px;
+            flex: 1;
+            background-color: transparent; border: none; outline: none;
+            cursor: pointer; padding: 16px 12px; transition: background-color 0.2s ease, color 0.2s ease;
+            color: white; font-weight: 600; font-size: 14px; letter-spacing: 0.4px;
             border-bottom: 3px solid transparent; position: relative; margin: 0; border-radius: 0;
+            text-align: center;
         }
         .tab button:hover { background-color: rgba(255, 255, 255, 0.1); }
         .tab button.active {
@@ -82,34 +107,23 @@
             border-bottom: 3px solid #2a5298;
             box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.05);
         }
-        .tabcontent { display: none; padding: 6px 12px; border: none; background-color: white; }
+        .tabcontent { display: none; padding: 12px; border: none; background-color: white; border-radius: 0 0 8px 8px; }
 
         /* Style cho bảng duyệt xe */
         .selected-row { background-color: #d0ebff !important; }
         .duyet-info {
-            background: #f0f8ff; padding: 15px; border-radius: 8px;
-            border-left: 4px solid #2a5298; margin-bottom: 15px;
+            background: #f0f8ff; padding: 12px 15px; border-radius: 8px;
+            border-left: 4px solid #2a5298; margin-bottom: 12px;
         }
         .duyet-info strong { color: #2a5298; }
 
-        /* Bảng Pivot */
-        .pivot-table-container {
-            overflow-x: auto;
-            max-width: 100%;
-        }
-        #pivotHead,
-        #pivotBody {
-            display: table;
-            width: 100%;
-            table-layout: fixed;
+        /* Bảng Pivot: kéo ngang mượt + giữ cố định cột Xe bên trái */
+        .pivot-table {
+            min-width: 980px;
         }
         #pivotHead th:first-child,
         #pivotBody td:first-child {
-            width: 130px;
             min-width: 120px;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
             text-align: left;
             padding-left: 12px;
             position: sticky;
@@ -124,19 +138,40 @@
         #pivotBody td:first-child {
             font-weight: 600;
             background: #f8f9fa;
-        }
-        #pivotHead th:not(:first-child):not(:last-child),
-        #pivotBody td:not(:first-child):not(:last-child) {
-            min-width: 60px;
+            box-shadow: 2px 0 4px rgba(0, 0, 0, 0.06);
         }
         #pivotHead th:last-child,
         #pivotBody td:last-child {
-            width: 85px;
             font-weight: bold;
         }
-        .pivot-total-row {
+        .pivot-total-row td {
             font-weight: bold;
             background: #f2f2f2;
+        }
+        .pivot-total-row td:first-child {
+            background: #e9ecef !important;
+        }
+
+        /* Responsive cho Mobile & Tablet */
+        @media (max-width: 900px) {
+            .grid { grid-template-columns: 1fr; }
+            .dashboard { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+        }
+        @media (max-width: 600px) {
+            body { padding: 10px; }
+            h2 { font-size: 17px; margin-bottom: 12px; line-height: 1.35; }
+            h3 { font-size: 16px; margin-top: 0; }
+            .card { padding: 14px 12px; margin-bottom: 14px; border-radius: 10px; }
+            .tabcontent { padding: 8px 6px; }
+            .tab button { padding: 12px 6px; font-size: 12px; letter-spacing: 0; }
+            .stat { padding: 12px 8px; }
+            .stat h3 { font-size: 20px; }
+            .stat p { font-size: 11px; margin: 4px 0 0; }
+            input, select { font-size: 16px; padding: 10px 10px; }
+            button { padding: 10px 12px; font-size: 13px; }
+            th, td { padding: 8px 8px; font-size: 13px; }
+            .table-wrap { max-height: 360px; }
+            .card canvas, #chartMonth { height: 220px !important; }
         }
     </style>
 </head>
@@ -198,17 +233,19 @@
 
             <div class="card">
                 <h3>Bảng chi tiết nhu cầu lãnh dầu</h3>
-                <table>
-                    <thead>
-                        <tr>
-                            <th>STT</th><th>Ngày</th><th>Xe</th><th>Lái xe</th>
-                            <th>Lít</th><th>Km cuối ngày</th><th>Ngày khai km</th><th>Thời gian tạo</th>
-                        </tr>
-                    </thead>
-                    <tbody id="recordsTable">
-                        <tr><td colspan="8" style="color:#888; padding:20px;">Chưa tải dữ liệu — bấm <strong>Làm mới</strong> hoặc <strong>Lọc</strong> để xem danh sách.</td></tr>
-                    </tbody>
-                </table>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>STT</th><th>Ngày</th><th>Xe</th><th>Lái xe</th>
+                                <th>Lít</th><th>Km cuối ngày</th><th>Ngày khai km</th><th>Thời gian tạo</th>
+                            </tr>
+                        </thead>
+                        <tbody id="recordsTable">
+                            <tr><td colspan="8" style="color:#888; padding:20px;">Chưa tải dữ liệu — bấm <strong>Làm mới</strong> hoặc <strong>Lọc</strong> để xem danh sách.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
             </div>
         </div>
 
@@ -274,14 +311,16 @@
                 <h3>XU HƯỚNG LÃNH THEO THÁNG ( Lít )</h3>
                 <canvas id="chartMonth"></canvas>
             </div>
-            <div class="card pivot-table-container">
+            <div class="card">
                 <h3>TỔNG HỢP SỐ LƯỢNG LÃNH THEO THÁNG ( Lít )</h3>
-                <table>
-                    <thead id="pivotHead"></thead>
-                    <tbody id="pivotBody">
-                        <tr><td style="color:#888; padding:20px;">Chưa tải dữ liệu — bấm <strong>Làm mới Pivot & Xu hướng tháng</strong> ở trên để xem.</td></tr>
-                    </tbody>
-                </table>
+                <div class="table-wrap">
+                    <table class="pivot-table">
+                        <thead id="pivotHead"></thead>
+                        <tbody id="pivotBody">
+                            <tr><td style="color:#888; padding:20px;">Chưa tải dữ liệu — bấm <strong>Làm mới Pivot & Xu hướng tháng</strong> ở trên để xem.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
             </div>
         </div>
 
@@ -306,18 +345,20 @@
                 <div class="duyet-info" id="duyetInfo" style="display:none;">
                     Đã chọn: <strong id="selectedCar"></strong> - Ngày: <strong id="selectedDate"></strong>
                 </div>
-                <table>
-                    <thead>
-                        <tr>
-                            <th style="width:40px">Chọn</th>
-                            <th>STT</th><th>Ngày</th><th>Xe</th><th>Lái xe</th>
-                            <th>Lít</th><th>Thời gian tạo</th>
-                        </tr>
-                    </thead>
-                    <tbody id="unapprovedTable">
-                        <tr><td colspan="7" style="color:#888; padding:20px;">Đang chờ tải dữ liệu...</td></tr>
-                    </tbody>
-                </table>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th style="width:48px">Chọn</th>
+                                <th>STT</th><th>Ngày</th><th>Xe</th><th>Lái xe</th>
+                                <th>Lít</th><th>Thời gian tạo</th>
+                            </tr>
+                        </thead>
+                        <tbody id="unapprovedTable">
+                            <tr><td colspan="7" style="color:#888; padding:20px;">Đang chờ tải dữ liệu...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
                 <p id="unapprovedCount" style="text-align:center; color:#666; margin-top:10px;"></p>
             </div>
         </div>
