@@ -439,10 +439,12 @@
 
             if (cb === "load") {
                 if (!Array.isArray(data)) {
+                    document.body.style.cursor = "";
                     console.error("Dữ liệu không hợp lệ:", data);
                     alert("Lỗi tải dữ liệu: " + JSON.stringify(data));
                     return;
                 }
+                document.body.style.cursor = "";
 
                 allRecords = data.map(r => {
                     let d = new Date(r.date);
@@ -475,10 +477,12 @@
                 isDataLoaded = true;
                 buildPivotCache();
                 initPivotYear();
-                applyFilter();
-                
-                // Nếu đang ở tab DuyetXe thì render ngay
-                if (currentTab === 'DuyetXe') {
+
+                if (currentTab === 'DangKy') {
+                    applyFilter();
+                } else if (currentTab === 'TongHop') {
+                    applyFilterTongHop();
+                } else if (currentTab === 'DuyetXe') {
                     renderUnapprovedRecords();
                 }
             }
@@ -575,6 +579,7 @@
 
         function load() {
             isDataLoaded = false;
+            document.body.style.cursor = "wait";
             jsonp(CONFIG.API + "?action=getRecords", "load");
         }
 
