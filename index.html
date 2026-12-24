@@ -4,8 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <title>Fuel Management Dashboard</title>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels"></script>
     <style>
         body {
             font-family: Segoe UI, sans-serif;
@@ -39,10 +39,18 @@
         }
         button {
             background: #2a5298; color: white; border: none;
-            padding: 10px 14px; border-radius: 6px; cursor: pointer; margin-right: 5px;
+            padding: 10px 14px; border-radius: 6px; cursor: pointer; margin-right: 5px; margin-bottom: 5px;
         }
         button:hover { background: #1e3c72; }
         button:disabled { opacity: 0.6; cursor: not-allowed; }
+        .btn-refresh { background: #198754; }
+        .btn-refresh:hover { background: #146c43; }
+        .status-hint { color: #666; font-size: 13px; margin: 8px 0 0; }
+        .section-header {
+            display: flex; align-items: center; justify-content: space-between;
+            flex-wrap: wrap; gap: 10px; margin-bottom: 10px;
+        }
+        .section-header h3 { margin: 0; }
         table { width: 100%; border-collapse: collapse; table-layout: auto; }
         tbody { display: block; max-height: 400px; overflow-y: auto; }
         thead { display: table; width: 100%; table-layout: fixed; }
@@ -65,7 +73,7 @@
             background-color: transparent; float: left; border: none; outline: none;
             cursor: pointer; padding: 16px 24px; transition: background-color 0.2s ease, color 0.2s ease;
             color: white; font-weight: 500; font-size: 14px; letter-spacing: 0.5px;
-            border-bottom: 3px solid transparent; position: relative;
+            border-bottom: 3px solid transparent; position: relative; margin: 0; border-radius: 0;
         }
         .tab button:hover { background-color: rgba(255, 255, 255, 0.1); }
         .tab button.active {
@@ -83,7 +91,7 @@
         }
         .duyet-info strong { color: #2a5298; }
 
-        /* Bảng Pivot gọn, không trùng rule CSS */
+        /* Bảng Pivot */
         .pivot-table-container {
             overflow-x: auto;
             max-width: 100%;
@@ -162,7 +170,7 @@
             </div>
 
             <div class="card">
-                <h3>Bộ lọc dữ liệu</h3>
+                <h3>Bộ lọc bảng chi tiết</h3>
                 <label>Ngày bắt đầu</label>
                 <input type="date" id="startDate">
                 <label>Ngày kết thúc</label>
@@ -177,11 +185,12 @@
                     <option value="88A-75215"><option value="88B-10174"><option value="88A-84130">
                     <option value="88B-10048"><option value="88B-10047"><option value="88A-84590">
                 </datalist>
-                <button onclick="applyFilter()">Lọc</button>
+                <button id="btnRefreshDangKy" class="btn-refresh" onclick="loadDangKyTable()">Làm mới</button>
+                <button onclick="loadDangKyTable()">Lọc</button>
                 <button onclick="filterToday()">Hôm nay</button>
                 <button onclick="clearFilter()">Bỏ lọc</button>
-                <button onclick="exportExcel()">Xuất Excel</button>
-                <button onclick="exportPivot()">Xuất Pivot</button>
+                <button onclick="exportExcel('DangKy')">Xuất Excel</button>
+                <p id="dangKyStatus" class="status-hint">Chưa tải bảng chi tiết — bấm "Làm mới" hoặc "Lọc" để xem.</p>
             </div>
 
             <div class="card">
@@ -193,22 +202,20 @@
                             <th>Lít</th><th>Km cuối ngày</th><th>Ngày khai km</th><th>Thời gian tạo</th>
                         </tr>
                     </thead>
-                    <tbody id="recordsTable"></tbody>
+                    <tbody id="recordsTable">
+                        <tr><td colspan="8" style="color:#888; padding:20px;">Chưa tải dữ liệu — bấm <strong>Làm mới</strong> hoặc <strong>Lọc</strong> để xem danh sách.</td></tr>
+                    </tbody>
                 </table>
             </div>
         </div>
 
         <!-- TAB TỔNG HỢP -->
         <div id="TongHop" class="tabcontent">
-            <div class="dashboard">
-                <div class="stat"><h3 id="totalFuel">0</h3><p>TỔNG SỐ LÍT XIN LÃNH</p></div>
-                <div class="stat"><h3 id="totalTrips">0</h3><p>TỔNG SỐ LẦN ĐĂNG KÝ</p></div>
-                <div class="stat"><h3 id="totalKm">0</h3><p>TỔNG SỐ KM ĐÃ ĐI</p></div>
-                <div class="stat"><h3 id="avgFuel">0</h3><p>TRUNG BÌNH LÍT/LẦN</p></div>
-            </div>
-
+            <!-- KHỐI 1: KPI + BIỂU ĐỒ NGÀY & XE (theo khoảng ngày) -->
             <div class="card">
-                <h3>Bộ lọc dữ liệu</h3>
+                <div class="section-header">
+                    <h3>Khối 1: Bộ lọc KPI & Biểu đồ theo ngày / xe</h3>
+                </div>
                 <label>Ngày bắt đầu</label>
                 <input type="date" id="startDateTongHop">
                 <label>Ngày kết thúc</label>
@@ -223,12 +230,18 @@
                     <option value="88A-75215"><option value="88B-10174"><option value="88A-84130">
                     <option value="88B-10048"><option value="88B-10047"><option value="88A-84590">
                 </datalist>
-                <button onclick="load()">Làm mới</button>
-                <button onclick="applyFilterTongHop()">Lọc</button>
+                <button id="btnRefreshBlock1" class="btn-refresh" onclick="loadTongHopBlock1()">Làm mới KPI & Biểu đồ ngày/xe</button>
                 <button onclick="filterTodayTongHop()">Hôm nay</button>
                 <button onclick="clearFilterTongHop()">Bỏ lọc</button>
-                <button onclick="exportExcel()">Xuất Excel</button>
-                <button onclick="exportPivot()">Xuất Pivot</button>
+                <button onclick="exportExcel('TongHop')">Xuất Excel</button>
+                <p id="block1Status" class="status-hint">Chưa tải dữ liệu — bấm "Làm mới KPI & Biểu đồ ngày/xe" để xem.</p>
+            </div>
+
+            <div class="dashboard">
+                <div class="stat"><h3 id="totalFuel">0</h3><p>TỔNG SỐ LÍT XIN LÃNH</p></div>
+                <div class="stat"><h3 id="totalTrips">0</h3><p>TỔNG SỐ LẦN ĐĂNG KÝ</p></div>
+                <div class="stat"><h3 id="totalKm">0</h3><p>TỔNG SỐ KM ĐÃ ĐI</p></div>
+                <div class="stat"><h3 id="avgFuel">0</h3><p>TRUNG BÌNH LÍT/LẦN</p></div>
             </div>
 
             <div class="card">
@@ -236,20 +249,35 @@
                 <canvas id="chartDay"></canvas>
             </div>
             <div class="card">
-                <h3>TOP XE TIÊU THỤ THEO THÁNG ( Lít )</h3>
+                <h3>TOP XE TIÊU THỤ THEO KHOẢNG NGÀY ( Lít )</h3>
                 <canvas id="chartCar"></canvas>
             </div>
+
+            <!-- KHỐI 2: XU HƯỚNG THÁNG & PIVOT THEO NĂM -->
+            <div class="card">
+                <div class="section-header">
+                    <h3>Khối 2: Xu hướng theo tháng & Bảng tổng hợp Pivot theo năm</h3>
+                    <div>
+                        <button id="btnRefreshBlock2" class="btn-refresh" onclick="loadTongHopBlock2()">Làm mới Pivot & Xu hướng tháng</button>
+                        <button onclick="exportPivot()">Xuất Pivot</button>
+                    </div>
+                </div>
+                <label>Năm</label>
+                <select id="pivotYear" onchange="onPivotYearChange()"></select>
+                <p id="block2Status" class="status-hint">Chưa tải dữ liệu — bấm "Làm mới Pivot & Xu hướng tháng" để xem.</p>
+            </div>
+
             <div class="card">
                 <h3>XU HƯỚNG LÃNH THEO THÁNG ( Lít )</h3>
                 <canvas id="chartMonth"></canvas>
             </div>
             <div class="card pivot-table-container">
-                <label>Năm</label>
-                <select id="pivotYear" onchange="onPivotYearChange()"></select>
                 <h3>TỔNG HỢP SỐ LƯỢNG LÃNH THEO THÁNG ( Lít )</h3>
                 <table>
                     <thead id="pivotHead"></thead>
-                    <tbody id="pivotBody"></tbody>
+                    <tbody id="pivotBody">
+                        <tr><td style="color:#888; padding:20px;">Chưa tải dữ liệu — bấm <strong>Làm mới Pivot & Xu hướng tháng</strong> ở trên để xem.</td></tr>
+                    </tbody>
                 </table>
             </div>
         </div>
@@ -268,11 +296,13 @@
             </div>
 
             <div class="card">
-                <h3>Danh sách đăng ký chưa duyệt</h3>
+                <div class="section-header">
+                    <h3>Danh sách đăng ký chưa duyệt</h3>
+                    <button id="btnRefreshDuyet" class="btn-refresh" onclick="loadDuyetXe()">Làm mới danh sách</button>
+                </div>
                 <div class="duyet-info" id="duyetInfo" style="display:none;">
                     Đã chọn: <strong id="selectedCar"></strong> - Ngày: <strong id="selectedDate"></strong>
                 </div>
-                <button onclick="load()">Tải lại danh sách</button>
                 <table>
                     <thead>
                         <tr>
@@ -281,7 +311,9 @@
                             <th>Lít</th><th>Thời gian tạo</th>
                         </tr>
                     </thead>
-                    <tbody id="unapprovedTable"></tbody>
+                    <tbody id="unapprovedTable">
+                        <tr><td colspan="7" style="color:#888; padding:20px;">Đang chờ tải dữ liệu...</td></tr>
+                    </tbody>
                 </table>
                 <p id="unapprovedCount" style="text-align:center; color:#666; margin-top:10px;"></p>
             </div>
@@ -290,31 +322,40 @@
 
     <script>
         const CONFIG = {
-            API: "https://script.google.com/macros/s/AKfycbx1G6lgAvJf6VxDRHPbhP5cH8Ih08vmTquP0Z74fRvVPQKehB5VNhS86Q9Rst_B0Cxh/exec",
+            API: "https://script.google.com/macros/s/AKfycbw2apHBFPKt2aTItGHvGwfl_77vvbwaA8burmPa3dmm1YcztMW3F475WQEpp_bIIoAO/exec",
             JSONP_TIMEOUT_MS: 25000,
-            TABLE_LIMIT: 300
+            TABLE_LIMIT: 300,
+            CARS_STORAGE_KEY: "fuel_cars_cache_v1"
         };
 
         const MONTHS = ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12"];
         const NUM_FMT = new Intl.NumberFormat("vi-VN");
 
-        let pivotCache = {};
-        let allRecords = [];
-        let filteredRecords = [];
-        let chartDay = null, chartCar = null, chartMonth = null;
-        let carMap = {};
+        // State tách riêng theo từng tab / khối
         let cars = [];
+        let carMap = {};
+        let lastKmByCar = {};
+
+        let dangKyRecords = [];
+        let dangKyLoaded = false;
+
+        let tongHopRecords = [];
+        let tongHopBlock1Loaded = false;
+
+        let pivotData = { year: new Date().getFullYear(), years: [new Date().getFullYear()], matrix: {} };
+        let pivotLoaded = false;
+
         let duyetNames = [];
+        let unapprovedRecords = [];
+        let duyetXeLoaded = false;
+
+        let chartDay = null, chartCar = null, chartMonth = null;
         let currentTab = "DangKy";
         let selectedRecord = null;
         let lastSelectedRowEl = null;
-        let isDataLoaded = false;
         let isSubmittingFuel = false;
         let isSubmittingDuyet = false;
         let lastPendingDuyet = null;
-        let tongHopDirty = true;
-        let duyetXeDirty = true;
-        let lastMonthChartKey = "";
         let jsonpSeq = 0;
 
         // Cached DOM elements
@@ -328,15 +369,22 @@
         const prevKmLabel = document.getElementById("prevKmLabel");
         const btnSubmitFuel = document.getElementById("btnSubmitFuel");
         const btnDuyetXe = document.getElementById("btnDuyetXe");
+        const btnRefreshDangKy = document.getElementById("btnRefreshDangKy");
+        const btnRefreshBlock1 = document.getElementById("btnRefreshBlock1");
+        const btnRefreshBlock2 = document.getElementById("btnRefreshBlock2");
+        const btnRefreshDuyet = document.getElementById("btnRefreshDuyet");
 
         const startDate = document.getElementById("startDate");
         const endDate = document.getElementById("endDate");
         const filterCar = document.getElementById("filterCar");
         const recordsTable = document.getElementById("recordsTable");
+        const dangKyStatus = document.getElementById("dangKyStatus");
 
         const startDateTongHop = document.getElementById("startDateTongHop");
         const endDateTongHop = document.getElementById("endDateTongHop");
         const filterCarTongHop = document.getElementById("filterCarTongHop");
+        const block1Status = document.getElementById("block1Status");
+        const block2Status = document.getElementById("block2Status");
         const pivotYear = document.getElementById("pivotYear");
         const pivotHead = document.getElementById("pivotHead");
         const pivotBody = document.getElementById("pivotBody");
@@ -354,7 +402,7 @@
         const duyetNameSelect = document.getElementById("duyetName");
         const maPhieuInput = document.getElementById("maPhieu");
 
-        // Khởi tạo ngày mặc định
+        // ===== HELPERS =====
         function formatDateLocal(date) {
             const y = date.getFullYear();
             const m = String(date.getMonth() + 1).padStart(2, "0");
@@ -401,27 +449,29 @@
 
         function normalizeRecord(r) {
             const day = normalizeDateStr(r.date);
-            const year = day.length >= 4 ? Number(day.slice(0, 4)) : new Date().getFullYear();
-            const month = day.length >= 7 ? day.slice(5, 7) : "01";
             return {
                 stt: Number(r.stt) || 0,
                 id: String(r.id || ""),
-                plateNumber: r.plateNumber ? String(r.plateNumber) : "",
+                plateNumber: r.plateNumber ? String(r.plateNumber).trim() : "",
                 driverName: r.driverName ? String(r.driverName) : "",
                 fuelAmount: Number(r.fuelAmount) || 0,
                 date: day,
                 day: day,
-                year: year,
-                month: month,
                 createdAt: r.createdAt || "",
                 createdAtShort: formatDateTime(r.createdAt),
                 endKm: Number(r.endKm) || 0,
-                prevKm: Number(r.prevKm) || 0,
                 kDate: normalizeDateStr(r.kDate),
                 duyet: r.duyet ? String(r.duyet) : ""
             };
         }
 
+        function setBtnLoading(btn, loading, loadingText, normalText) {
+            if (!btn) return;
+            btn.disabled = loading;
+            btn.textContent = loading ? loadingText : normalText;
+        }
+
+        // Khởi tạo ngày mặc định
         const todayDate = new Date();
         fuelDate.value = formatDateLocal(todayDate);
         const yesterday = new Date(todayDate);
@@ -435,6 +485,13 @@
         endDate.value = lastDay;
         startDateTongHop.value = firstDay;
         endDateTongHop.value = lastDay;
+
+        // Khởi tạo dropdown năm mặc định (chưa cần tải server)
+        (function initDefaultYearSelect() {
+            const curY = todayDate.getFullYear();
+            pivotYear.innerHTML = `<option value="${curY}">${curY}</option>`;
+            pivotYear.value = curY;
+        })();
 
         function updatePrevKmDate() {
             const dateValue = fuelDate.value || formatDateLocal(new Date());
@@ -455,7 +512,7 @@
         plateNumber.addEventListener("change", updatePrevKmRequirement);
         updatePrevKmDate();
 
-        // ===== JSONP Handler (có timeout & cleanup tránh leak) =====
+        // ===== JSONP Handler =====
         function jsonp(url, callback, onError) {
             const script = document.createElement("script");
             const cbName = "__cb_" + callback + "_" + (++jsonpSeq) + "_" + Date.now();
@@ -495,8 +552,25 @@
 
         function handleError(cb, message, onError) {
             document.body.style.cursor = "";
-            if (cb === "add") setSubmitFuelLoading(false);
-            if (cb === "duyetXeCallback") setDuyetLoading(false);
+            if (cb === "add") {
+                isSubmittingFuel = false;
+                setBtnLoading(btnSubmitFuel, false, "Đang gửi...", "Đăng ký");
+            } else if (cb === "duyetXeCallback") {
+                isSubmittingDuyet = false;
+                setBtnLoading(btnDuyetXe, false, "Đang duyệt...", "Duyệt xe");
+            } else if (cb === "dangKyTable") {
+                setBtnLoading(btnRefreshDangKy, false, "Đang tải...", "Làm mới");
+                dangKyStatus.textContent = "Lỗi tải bảng: " + message;
+            } else if (cb === "tongHopBlock1") {
+                setBtnLoading(btnRefreshBlock1, false, "Đang tải...", "Làm mới KPI & Biểu đồ ngày/xe");
+                block1Status.textContent = "Lỗi tải dữ liệu: " + message;
+            } else if (cb === "tongHopBlock2") {
+                setBtnLoading(btnRefreshBlock2, false, "Đang tải...", "Làm mới Pivot & Xu hướng tháng");
+                block2Status.textContent = "Lỗi tải Pivot: " + message;
+            } else if (cb === "duyetInit") {
+                setBtnLoading(btnRefreshDuyet, false, "Đang tải...", "Làm mới danh sách");
+            }
+
             if (typeof onError === "function") {
                 onError(message);
                 return;
@@ -504,141 +578,27 @@
             alert("❌ " + message);
         }
 
-        function setSubmitFuelLoading(loading) {
-            isSubmittingFuel = loading;
-            btnSubmitFuel.disabled = loading;
-            btnSubmitFuel.textContent = loading ? "Đang gửi..." : "Đăng ký";
+        // ===== CACHE DANH SÁCH XE TRÊN LOCALSTORAGE (HIỆN NGAY 0ms) =====
+        function loadCarsFromLocalStorage() {
+            try {
+                const raw = localStorage.getItem(CONFIG.CARS_STORAGE_KEY);
+                if (!raw) return;
+                const parsed = JSON.parse(raw);
+                if (Array.isArray(parsed) && parsed.length > 0) {
+                    cars = parsed;
+                    populateCarDatalist(cars);
+                }
+            } catch (e) {}
         }
 
-        function setDuyetLoading(loading) {
-            isSubmittingDuyet = loading;
-            btnDuyetXe.disabled = loading;
-            btnDuyetXe.textContent = loading ? "Đang duyệt..." : "Duyệt xe";
-        }
-
-        function applyRecordsData(rawRecords) {
-            allRecords = new Array(rawRecords.length);
-            for (let i = 0; i < rawRecords.length; i++) {
-                allRecords[i] = normalizeRecord(rawRecords[i]);
-            }
-
-            isDataLoaded = true;
-            tongHopDirty = true;
-            duyetXeDirty = true;
-            lastMonthChartKey = "";
-
-            buildPivotCache();
-            initPivotYear();
-
-            if (currentTab === "DangKy") {
-                applyFilter();
-            } else if (currentTab === "TongHop") {
-                applyFilterTongHop();
-            } else if (currentTab === "DuyetXe") {
-                renderUnapprovedRecords();
-            }
-        }
-
-        function handle(cb, data) {
-            if (cb === "init") {
-                document.body.style.cursor = "";
-                if (!data || !Array.isArray(data.records)) {
-                    // Fallback nếu bản deploy ma.gs cũ chưa có action=init
-                    load();
-                    loadCarList();
-                    loadDuyetNames();
-                    return;
-                }
-                cars = Array.isArray(data.cars) ? data.cars : [];
-                populateCarDatalist(cars);
-                populateDuyetNames(Array.isArray(data.duyetNames) ? data.duyetNames : []);
-                applyRecordsData(data.records);
-                return;
-            }
-
-            if (cb === "load") {
-                document.body.style.cursor = "";
-                if (!Array.isArray(data)) {
-                    alert("Lỗi tải dữ liệu: " + JSON.stringify(data));
-                    return;
-                }
-                applyRecordsData(data);
-                return;
-            }
-
-            if (cb === "loadCars") {
-                cars = Array.isArray(data) ? data : [];
-                populateCarDatalist(cars);
-                return;
-            }
-
-            if (cb === "loadDuyetNames") {
-                populateDuyetNames(Array.isArray(data) ? data : []);
-                return;
-            }
-
-            if (cb === "add") {
-                setSubmitFuelLoading(false);
-                alert(data.message || data);
-                if (data && data.status === "success") {
-                    driverName.value = "";
-                    fuelAmount.value = "";
-                    prevKm.value = "";
-
-                    // Cập nhật trực tiếp local thay vì tải lại toàn bộ Sheet
-                    if (data.record) {
-                        const rec = normalizeRecord(data.record);
-                        allRecords.unshift(rec);
-                        addRecordToPivotCache(rec);
-                        ensurePivotYearOption(rec.year);
-                        tongHopDirty = true;
-                        duyetXeDirty = true;
-                        lastMonthChartKey = "";
-                        if (currentTab === "DangKy") applyFilter();
-                        else if (currentTab === "TongHop") applyFilterTongHop();
-                        else if (currentTab === "DuyetXe") renderUnapprovedRecords();
-                    } else {
-                        load();
-                    }
-                }
-                return;
-            }
-
-            if (cb === "duyetXeCallback") {
-                setDuyetLoading(false);
-                if (data && data.status === "success") {
-                    alert("✅ " + data.message);
-                    duyetNameSelect.value = "";
-                    maPhieuInput.value = "";
-
-                    const approvedId = String(data.id || (lastPendingDuyet && lastPendingDuyet.id) || "");
-                    const approvedBy = String(data.duyetName || (lastPendingDuyet && lastPendingDuyet.duyetName) || "Đã duyệt");
-                    lastPendingDuyet = null;
-                    selectedRecord = null;
-                    lastSelectedRowEl = null;
-                    duyetInfo.style.display = "none";
-
-                    // Cập nhật trực tiếp local thay vì tải lại toàn bộ Sheet
-                    if (approvedId) {
-                        for (let i = 0; i < allRecords.length; i++) {
-                            if (allRecords[i].id === approvedId) {
-                                allRecords[i].duyet = approvedBy;
-                                break;
-                            }
-                        }
-                        duyetXeDirty = true;
-                        renderUnapprovedRecords();
-                    } else {
-                        load();
-                    }
-                } else {
-                    alert("❌ Lỗi: " + (data?.message || "Không xác định"));
-                }
-            }
+        function saveCarsToLocalStorage(carList) {
+            try {
+                localStorage.setItem(CONFIG.CARS_STORAGE_KEY, JSON.stringify(carList));
+            } catch (e) {}
         }
 
         function populateCarDatalist(carList) {
-            const plateSelect = document.getElementById("plateNumber");
+            const currentPlate = plateNumber.value;
             const dataList1 = document.getElementById("filterPlateNumbers");
             const dataList2 = document.getElementById("filterPlateNumbersTongHop");
 
@@ -649,16 +609,15 @@
             for (let i = 0; i < carList.length; i++) {
                 const item = carList[i];
                 if (item && item.plateNumber) {
-                    const p = String(item.plateNumber);
+                    const p = String(item.plateNumber).trim();
                     selectHtml += `<option value="${p}">${p}</option>`;
                     listHtml += `<option value="${p}">`;
-                    if (item.dinhMuc) {
-                        carMap[p] = item.dinhMuc;
-                    }
+                    if (item.dinhMuc) carMap[p] = item.dinhMuc;
                 }
             }
 
-            plateSelect.innerHTML = selectHtml;
+            plateNumber.innerHTML = selectHtml;
+            if (currentPlate) plateNumber.value = currentPlate;
             dataList1.innerHTML = listHtml;
             dataList2.innerHTML = listHtml;
         }
@@ -672,127 +631,259 @@
             duyetNameSelect.innerHTML = html;
         }
 
-        // ===== PIVOT CACHE =====
-        function addRecordToPivotCache(r) {
-            const year = r.year;
-            const month = r.month;
-            const car = r.plateNumber;
-            const fuel = r.fuelAmount;
-            if (!pivotCache[year]) pivotCache[year] = {};
-            if (!pivotCache[year][car]) pivotCache[year][car] = {};
-            pivotCache[year][car][month] = (pivotCache[year][car][month] || 0) + fuel;
+        // ===== LOAD FUNCTIONS THEO TỪNG TAB / KHỐI =====
+        function initFormOnly() {
+            loadCarsFromLocalStorage();
+            jsonp(CONFIG.API + "?action=getFormInit", "formInit", function () {
+                // Nếu chưa deploy bản ma.gs mới, chỉ cần lấy cars
+                jsonp(CONFIG.API + "?action=getCars", "loadCars");
+            });
         }
 
-        function buildPivotCache() {
-            pivotCache = {};
-            for (let i = 0; i < allRecords.length; i++) {
-                addRecordToPivotCache(allRecords[i]);
+        function loadDangKyTable() {
+            const start = startDate.value;
+            const end = endDate.value;
+            const car = filterCar.value.trim();
+
+            setBtnLoading(btnRefreshDangKy, true, "Đang tải...", "Làm mới");
+            dangKyStatus.textContent = "Đang tải bảng chi tiết...";
+            const url = CONFIG.API +
+                "?action=getRecordsByRange" +
+                "&start=" + encodeURIComponent(start) +
+                "&end=" + encodeURIComponent(end) +
+                "&car=" + encodeURIComponent(car);
+            jsonp(url, "dangKyTable");
+        }
+
+        function loadTongHopBlock1() {
+            const start = startDateTongHop.value;
+            const end = endDateTongHop.value;
+            const car = filterCarTongHop.value.trim();
+
+            setBtnLoading(btnRefreshBlock1, true, "Đang tải...", "Làm mới KPI & Biểu đồ ngày/xe");
+            block1Status.textContent = "Đang tải KPI & biểu đồ ngày/xe...";
+            const url = CONFIG.API +
+                "?action=getRecordsByRange" +
+                "&start=" + encodeURIComponent(start) +
+                "&end=" + encodeURIComponent(end) +
+                "&car=" + encodeURIComponent(car);
+            jsonp(url, "tongHopBlock1");
+        }
+
+        function loadTongHopBlock2() {
+            const year = Number(pivotYear.value) || todayDate.getFullYear();
+
+            setBtnLoading(btnRefreshBlock2, true, "Đang tải...", "Làm mới Pivot & Xu hướng tháng");
+            block2Status.textContent = "Đang tải dữ liệu năm " + year + "...";
+            const url = CONFIG.API + "?action=getPivotYear&year=" + encodeURIComponent(year);
+            jsonp(url, "tongHopBlock2");
+        }
+
+        function loadDuyetXe() {
+            setBtnLoading(btnRefreshDuyet, true, "Đang tải...", "Làm mới danh sách");
+            unapprovedTable.innerHTML = '<tr><td colspan="7" style="color:#999; padding:20px;">Đang tải danh sách chưa duyệt...</td></tr>';
+            jsonp(CONFIG.API + "?action=getDuyetInit", "duyetInit");
+        }
+
+        // ===== CALLBACK HANDLER =====
+        function handle(cb, data) {
+            if (cb === "formInit") {
+                if (!data || !Array.isArray(data.cars)) {
+                    // Fallback nếu ma.gs chưa deploy bản mới
+                    jsonp(CONFIG.API + "?action=getCars", "loadCars");
+                    return;
+                }
+                cars = data.cars;
+                saveCarsToLocalStorage(cars);
+                populateCarDatalist(cars);
+                lastKmByCar = data.lastKmByCar || {};
+                return;
+            }
+
+            if (cb === "loadCars") {
+                if (Array.isArray(data)) {
+                    cars = data;
+                    saveCarsToLocalStorage(cars);
+                    populateCarDatalist(cars);
+                }
+                return;
+            }
+
+            if (cb === "dangKyTable") {
+                setBtnLoading(btnRefreshDangKy, false, "Đang tải...", "Làm mới");
+                if (!Array.isArray(data)) {
+                    dangKyStatus.textContent = "Lỗi dữ liệu: " + (data?.message || data?.error || "Không xác định");
+                    return;
+                }
+                dangKyRecords = data.map(normalizeRecord);
+                dangKyLoaded = true;
+                renderDangKyTable(dangKyRecords);
+                dangKyStatus.textContent = `Đã tải ${dangKyRecords.length} bản ghi (${startDate.value || "..."} → ${endDate.value || "..."}).`;
+                return;
+            }
+
+            if (cb === "tongHopBlock1") {
+                setBtnLoading(btnRefreshBlock1, false, "Đang tải...", "Làm mới KPI & Biểu đồ ngày/xe");
+                if (!Array.isArray(data)) {
+                    block1Status.textContent = "Lỗi dữ liệu: " + (data?.message || data?.error || "Không xác định");
+                    return;
+                }
+                tongHopRecords = data.map(normalizeRecord);
+                tongHopBlock1Loaded = true;
+                updateStats(tongHopRecords);
+                buildCharts(tongHopRecords);
+                // Nếu khối 2 đã tải rồi và người dùng đổi filter xe thì cập nhật lại biểu đồ tháng + pivot ngay (không cần gọi server)
+                if (pivotLoaded) {
+                    buildMonthChart();
+                    buildPivot();
+                }
+                block1Status.textContent = `Đã cập nhật ${tongHopRecords.length} bản ghi (${startDateTongHop.value || "..."} → ${endDateTongHop.value || "..."}).`;
+                return;
+            }
+
+            if (cb === "tongHopBlock2") {
+                setBtnLoading(btnRefreshBlock2, false, "Đang tải...", "Làm mới Pivot & Xu hướng tháng");
+                if (!data || !data.matrix) {
+                    block2Status.textContent = "Lỗi dữ liệu Pivot: " + (data?.message || data?.error || "Không xác định");
+                    return;
+                }
+                pivotData = {
+                    year: Number(data.year) || todayDate.getFullYear(),
+                    years: Array.isArray(data.years) && data.years.length > 0 ? data.years : [todayDate.getFullYear()],
+                    matrix: data.matrix || {}
+                };
+                pivotLoaded = true;
+                renderPivotYearOptions(pivotData.years, pivotData.year);
+                buildMonthChart();
+                buildPivot();
+                block2Status.textContent = `Đã tải tổng hợp năm ${pivotData.year} (${Object.keys(pivotData.matrix).length} xe).`;
+                return;
+            }
+
+            if (cb === "duyetInit") {
+                setBtnLoading(btnRefreshDuyet, false, "Đang tải...", "Làm mới danh sách");
+                if (!data || !Array.isArray(data.unapproved)) {
+                    unapprovedTable.innerHTML = '<tr><td colspan="7" style="color:#c00; padding:20px;">Lỗi tải danh sách chưa duyệt. Hãy kiểm tra bản deploy ma.gs.</td></tr>';
+                    return;
+                }
+                if (Array.isArray(data.duyetNames)) {
+                    populateDuyetNames(data.duyetNames);
+                }
+                unapprovedRecords = data.unapproved.map(normalizeRecord);
+                duyetXeLoaded = true;
+                selectedRecord = null;
+                lastSelectedRowEl = null;
+                duyetInfo.style.display = "none";
+                renderUnapprovedTable(unapprovedRecords);
+                return;
+            }
+
+            if (cb === "add") {
+                isSubmittingFuel = false;
+                setBtnLoading(btnSubmitFuel, false, "Đang gửi...", "Đăng ký");
+                alert(data.message || data);
+                if (data && data.status === "success") {
+                    driverName.value = "";
+                    fuelAmount.value = "";
+                    prevKm.value = "";
+
+                    if (data.record) {
+                        const rec = normalizeRecord(data.record);
+
+                        // Cập nhật lastKmByCar tại chỗ
+                        const cur = lastKmByCar[rec.plateNumber];
+                        if (!cur || rec.date > cur.date || (rec.date === cur.date && rec.stt > cur.stt)) {
+                            lastKmByCar[rec.plateNumber] = { date: rec.date, stt: rec.stt, endKm: rec.endKm };
+                        }
+
+                        // Nếu bảng Đăng ký đã tải và dòng mới nằm trong bộ lọc thì chèn vào luôn
+                        if (dangKyLoaded) {
+                            const s = startDate.value;
+                            const e = endDate.value;
+                            const c = filterCar.value.trim();
+                            if ((!s || rec.date >= s) && (!e || rec.date <= e) && (!c || rec.plateNumber === c)) {
+                                dangKyRecords.push(rec);
+                                dangKyRecords.sort((a, b) => (a.date > b.date ? 1 : a.date < b.date ? -1 : a.stt - b.stt));
+                                renderDangKyTable(dangKyRecords);
+                                dangKyStatus.textContent = `Đã tải ${dangKyRecords.length} bản ghi (${s || "..."} → ${e || "..."}).`;
+                            }
+                        }
+
+                        // Nếu tab Duyệt xe đã tải thì thêm vào đầu danh sách chưa duyệt
+                        if (duyetXeLoaded) {
+                            unapprovedRecords.unshift(rec);
+                            if (currentTab === "DuyetXe") renderUnapprovedTable(unapprovedRecords);
+                        }
+                    }
+                }
+                return;
+            }
+
+            if (cb === "duyetXeCallback") {
+                isSubmittingDuyet = false;
+                setBtnLoading(btnDuyetXe, false, "Đang duyệt...", "Duyệt xe");
+                if (data && data.status === "success") {
+                    alert("✅ " + data.message);
+                    duyetNameSelect.value = "";
+                    maPhieuInput.value = "";
+
+                    const approvedId = String(data.id || (lastPendingDuyet && lastPendingDuyet.id) || "");
+                    lastPendingDuyet = null;
+                    selectedRecord = null;
+                    lastSelectedRowEl = null;
+                    duyetInfo.style.display = "none";
+
+                    if (approvedId) {
+                        unapprovedRecords = unapprovedRecords.filter(r => r.id !== approvedId);
+                        renderUnapprovedTable(unapprovedRecords);
+                    } else {
+                        loadDuyetXe();
+                    }
+                } else {
+                    alert("❌ Lỗi: " + (data?.message || "Không xác định"));
+                }
             }
         }
 
-        function ensurePivotYearOption(year) {
-            const yearStr = String(year);
-            for (let i = 0; i < pivotYear.options.length; i++) {
-                if (pivotYear.options[i].value === yearStr) return;
-            }
-            initPivotYear();
-        }
-
-        function initApp() {
-            isDataLoaded = false;
-            document.body.style.cursor = "wait";
-            jsonp(CONFIG.API + "?action=init", "init");
-        }
-
-        function load() {
-            isDataLoaded = false;
-            document.body.style.cursor = "wait";
-            jsonp(CONFIG.API + "?action=getRecords", "load");
-        }
-
-        function loadCarList() {
-            jsonp(CONFIG.API + "?action=getCars", "loadCars");
-        }
-
-        function loadDuyetNames() {
-            jsonp(CONFIG.API + "?action=getDuyetNames", "loadDuyetNames");
-        }
-
-        // ===== FILTER FUNCTIONS =====
+        // ===== FILTER BUTTONS =====
         function filterToday() {
             startDate.value = formatDateLocal(new Date());
             endDate.value = lastDay;
-            applyFilter();
+            loadDangKyTable();
         }
 
         function clearFilter() {
             startDate.value = firstDay;
             endDate.value = lastDay;
             filterCar.value = "";
-            applyFilter();
+            loadDangKyTable();
         }
 
         function filterTodayTongHop() {
             startDateTongHop.value = formatDateLocal(new Date());
             endDateTongHop.value = lastDay;
-            applyFilterTongHop();
+            loadTongHopBlock1();
         }
 
         function clearFilterTongHop() {
             startDateTongHop.value = firstDay;
             endDateTongHop.value = lastDay;
             filterCarTongHop.value = "";
-            applyFilterTongHop();
-        }
-
-        function filterAndSort(start, end, car) {
-            const res = [];
-            for (let i = 0; i < allRecords.length; i++) {
-                const r = allRecords[i];
-                if (start && r.date < start) continue;
-                if (end && r.date > end) continue;
-                if (car && r.plateNumber !== car) continue;
-                res.push(r);
-            }
-            res.sort(function (a, b) {
-                if (a.date > b.date) return 1;
-                if (a.date < b.date) return -1;
-                return a.stt - b.stt;
-            });
-            return res;
-        }
-
-        function applyFilterTongHop() {
-            const start = startDateTongHop.value;
-            const end = endDateTongHop.value;
-            const car = filterCarTongHop.value.trim();
-
-            filteredRecords = filterAndSort(start, end, car);
-
-            buildCharts(filteredRecords);
-            buildMonthChart();
-            buildPivot();
-            updateStats(filteredRecords);
-            tongHopDirty = false;
-        }
-
-        function applyFilter() {
-            const start = startDate.value;
-            const end = endDate.value;
-            const car = filterCar.value.trim();
-
-            filteredRecords = filterAndSort(start, end, car);
-            render(filteredRecords);
+            loadTongHopBlock1();
         }
 
         function onPivotYearChange() {
-            lastMonthChartKey = "";
-            buildPivot();
-            buildMonthChart();
+            if (pivotLoaded) {
+                loadTongHopBlock2();
+            }
         }
 
-        // ===== RENDER FUNCTIONS =====
-        function render(data) {
+        // ===== RENDER TABLES =====
+        function renderDangKyTable(data) {
+            if (!data || data.length === 0) {
+                recordsTable.innerHTML = '<tr><td colspan="8" style="color:#888; padding:20px;">Không có dữ liệu trong khoảng lọc.</td></tr>';
+                return;
+            }
             const len = Math.min(data.length, CONFIG.TABLE_LIMIT);
             const parts = new Array(len);
 
@@ -810,25 +901,6 @@
                 </tr>`;
             }
             recordsTable.innerHTML = parts.join("");
-        }
-
-        // ===== DUYỆT XE (Event Delegation + Row Limit + Unique ID) =====
-        function renderUnapprovedRecords() {
-            if (!isDataLoaded) {
-                unapprovedTable.innerHTML =
-                    '<tr><td colspan="7" style="color:#999">Đang tải dữ liệu...</td></tr>';
-                load();
-                return;
-            }
-
-            const unapproved = [];
-            for (let i = 0; i < allRecords.length; i++) {
-                if (!allRecords[i].duyet) {
-                    unapproved.push(allRecords[i]);
-                }
-            }
-            renderUnapprovedTable(unapproved);
-            duyetXeDirty = false;
         }
 
         function renderUnapprovedTable(data) {
@@ -868,7 +940,6 @@
                 : `Tổng: ${data.length} xe chưa duyệt`;
         }
 
-        // Event delegation: 1 listener duy nhất thay vì hàng trăm inline onclick
         unapprovedTable.addEventListener("click", function (e) {
             const tr = e.target.closest("tr[data-id]");
             if (!tr) return;
@@ -929,14 +1000,15 @@
             };
 
             lastPendingDuyet = payload;
-            setDuyetLoading(true);
+            isSubmittingDuyet = true;
+            setBtnLoading(btnDuyetXe, true, "Đang duyệt...", "Duyệt xe");
             jsonp(
                 CONFIG.API + "?action=duyetXe&data=" + encodeURIComponent(JSON.stringify(payload)),
                 "duyetXeCallback"
             );
         }
 
-        // ===== STATS & CHARTS (Tái sử dụng Chart instance, tắt animation) =====
+        // ===== STATS & CHARTS =====
         function updateStats(data) {
             let totalFuel = 0;
             const totalTrips = data.length;
@@ -945,13 +1017,11 @@
                 totalFuel += data[i].fuelAmount;
             }
 
-            // Tính totalKm trong 1 vòng lặp O(n), không cần sort mảng
             let totalKm = 0;
-            const dataToUse = totalTrips > 0 ? data : allRecords;
-            if (dataToUse.length > 0) {
+            if (totalTrips > 0) {
                 const carBounds = {};
-                for (let i = 0; i < dataToUse.length; i++) {
-                    const r = dataToUse[i];
+                for (let i = 0; i < totalTrips; i++) {
+                    const r = data[i];
                     const car = r.plateNumber;
                     const km = r.endKm;
                     const date = r.date;
@@ -986,6 +1056,11 @@
         }
 
         function buildCharts(data) {
+            if (typeof Chart === "undefined") {
+                block1Status.textContent = "Thư viện biểu đồ đang tải, vui lòng bấm Làm mới lại sau 1 giây.";
+                return;
+            }
+
             const day = {};
             const car = {};
 
@@ -1060,37 +1135,30 @@
             }
         }
 
-        function buildMonthChart() {
-            const car = (currentTab === "TongHop")
-                ? filterCarTongHop.value.trim()
-                : filterCar.value.trim();
-            const currentYear = Number(pivotYear.value);
-            const cacheKey = currentYear + "|" + car;
+        function getFilteredPivotView() {
+            const carFilter = filterCarTongHop.value.trim();
+            const matrix = pivotData.matrix || {};
+            const carList = carFilter
+                ? (matrix[carFilter] ? [carFilter] : [])
+                : Object.keys(matrix).sort();
 
-            if (chartMonth && lastMonthChartKey === cacheKey) return;
-            lastMonthChartKey = cacheKey;
-
-            const yearData = pivotCache[currentYear] || {};
-            const monthValues = new Array(12).fill(0);
-
-            if (car) {
-                const carMonths = yearData[car];
-                if (carMonths) {
-                    for (let i = 0; i < 12; i++) {
-                        monthValues[i] = carMonths[MONTHS[i]] || 0;
-                    }
-                }
-            } else {
-                for (const plate in yearData) {
-                    const carMonths = yearData[plate];
-                    for (let i = 0; i < 12; i++) {
-                        monthValues[i] += carMonths[MONTHS[i]] || 0;
-                    }
+            const monthTotal = new Array(12).fill(0);
+            for (let i = 0; i < carList.length; i++) {
+                const arr = matrix[carList[i]];
+                for (let j = 0; j < 12; j++) {
+                    monthTotal[j] += arr[j] || 0;
                 }
             }
+            return { matrix, carList, monthTotal };
+        }
+
+        function buildMonthChart() {
+            if (typeof Chart === "undefined") return;
+
+            const { monthTotal } = getFilteredPivotView();
 
             if (chartMonth) {
-                chartMonth.data.datasets[0].data = monthValues;
+                chartMonth.data.datasets[0].data = monthTotal;
                 chartMonth.update("none");
             } else {
                 chartMonth = new Chart(document.getElementById("chartMonth"), {
@@ -1099,7 +1167,7 @@
                         labels: MONTHS,
                         datasets: [{
                             label: "Lít dầu",
-                            data: monthValues,
+                            data: monthTotal,
                             borderColor: "#ff6600",
                             backgroundColor: "rgba(255,102,0,0.2)",
                             fill: true
@@ -1123,34 +1191,9 @@
             }
         }
 
-        // ===== PIVOT (Đọc trực tiếp từ pivotCache) =====
-        function getPivotMatrix(year, carFilter) {
-            const yearData = pivotCache[year] || {};
-            let carList;
-            if (carFilter) {
-                carList = yearData[carFilter] ? [carFilter] : [];
-            } else {
-                carList = Object.keys(yearData).sort();
-            }
-
-            const monthTotal = new Array(12).fill(0);
-            for (let i = 0; i < carList.length; i++) {
-                const carMonths = yearData[carList[i]];
-                for (let j = 0; j < 12; j++) {
-                    monthTotal[j] += carMonths[MONTHS[j]] || 0;
-                }
-            }
-
-            return { yearData, carList, monthTotal };
-        }
-
         function buildPivot() {
-            const year = Number(pivotYear.value);
-            const carFilter = (currentTab === "TongHop")
-                ? filterCarTongHop.value.trim()
-                : filterCar.value.trim();
-
-            const { yearData, carList, monthTotal } = getPivotMatrix(year, carFilter);
+            const year = pivotData.year;
+            const { matrix, carList, monthTotal } = getFilteredPivotView();
 
             pivotHead.innerHTML =
                 "<tr><th>Xe</th>" +
@@ -1159,7 +1202,6 @@
 
             const rows = [];
 
-            // Total row
             let grandTotal = 0;
             let totalCells = "";
             for (let j = 0; j < 12; j++) {
@@ -1169,14 +1211,13 @@
             }
             rows.push(`<tr class="pivot-total-row"><td>Total</td>${totalCells}<td>${grandTotal === 0 ? "" : formatNumber(grandTotal)}</td></tr>`);
 
-            // Car rows
             for (let i = 0; i < carList.length; i++) {
                 const car = carList[i];
-                const carMonths = yearData[car];
+                const arr = matrix[car];
                 let total = 0;
                 let cells = "";
                 for (let j = 0; j < 12; j++) {
-                    const v = carMonths[MONTHS[j]] || 0;
+                    const v = arr[j] || 0;
                     total += v;
                     cells += `<td>${v === 0 ? "" : formatNumber(v)}</td>`;
                 }
@@ -1186,6 +1227,12 @@
             pivotBody.innerHTML = rows.join("");
         }
 
+        function renderPivotYearOptions(years, selectedYear) {
+            pivotYear.innerHTML = years.map(y => `<option value="${y}">${y}</option>`).join("");
+            pivotYear.value = selectedYear;
+        }
+
+        // ===== EXPORT =====
         function downloadCsv(csvContent, filename) {
             const blob = new Blob(["\uFEFF" + csvContent], { type: "text/csv;charset=utf-8;" });
             const url = URL.createObjectURL(blob);
@@ -1196,22 +1243,27 @@
             setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
         }
 
-        function exportExcel() {
+        function exportExcel(sourceTab) {
+            const list = sourceTab === "TongHop" ? tongHopRecords : dangKyRecords;
+            if (!list || list.length === 0) {
+                alert("Chưa có dữ liệu để xuất. Vui lòng bấm 'Làm mới' trước.");
+                return;
+            }
             const lines = ["Date,Car,Driver,Liters,Km,Khai Km,Created Time"];
-            for (let i = 0; i < filteredRecords.length; i++) {
-                const r = filteredRecords[i];
+            for (let i = 0; i < list.length; i++) {
+                const r = list[i];
                 lines.push(`${r.day},${r.plateNumber},${r.driverName},${r.fuelAmount},${r.endKm},${r.kDate || ""},${r.createdAtShort}`);
             }
             downloadCsv(lines.join("\n"), "fuel_report.csv");
         }
 
         function exportPivot() {
-            const year = Number(pivotYear.value);
-            const carFilter = (currentTab === "TongHop")
-                ? filterCarTongHop.value.trim()
-                : filterCar.value.trim();
-
-            const { yearData, carList, monthTotal } = getPivotMatrix(year, carFilter);
+            if (!pivotLoaded) {
+                alert("Chưa tải dữ liệu Pivot. Vui lòng bấm 'Làm mới Pivot & Xu hướng tháng' trước.");
+                return;
+            }
+            const year = pivotData.year;
+            const { matrix, carList, monthTotal } = getFilteredPivotView();
             const lines = ["Xe," + MONTHS.map(m => `${year}-${m}`).join(",") + ",Tong"];
 
             const totalRow = ["Total"];
@@ -1226,11 +1278,11 @@
 
             for (let i = 0; i < carList.length; i++) {
                 const car = carList[i];
-                const carMonths = yearData[car];
+                const arr = matrix[car];
                 let total = 0;
                 const row = [car];
                 for (let j = 0; j < 12; j++) {
-                    const v = carMonths[MONTHS[j]] || 0;
+                    const v = arr[j] || 0;
                     row.push(v === 0 ? "" : v);
                     total += v;
                 }
@@ -1238,9 +1290,10 @@
                 lines.push(row.join(","));
             }
 
-            downloadCsv(lines.join("\n"), "fuel_pivot_report.csv");
+            downloadCsv(lines.join("\n"), "fuel_pivot_report_" + year + ".csv");
         }
 
+        // ===== TAB NAVIGATION =====
         function openTab(evt, tabName) {
             const tabcontent = document.getElementsByClassName("tabcontent");
             for (let i = 0; i < tabcontent.length; i++) {
@@ -1256,10 +1309,10 @@
             }
             currentTab = tabName;
 
-            if (tabName === "TongHop" && isDataLoaded && tongHopDirty) {
-                applyFilterTongHop();
-            } else if (tabName === "DuyetXe" && isDataLoaded && duyetXeDirty) {
-                renderUnapprovedRecords();
+            // Cách B: Riêng tab DUYỆT XE tự tải lần đầu khi bấm vào tab (rất nhẹ)
+            // Tab ĐĂNG KÝ (bảng chi tiết) và Tab TỔNG HỢP (2 khối) chỉ tải khi bấm Làm mới
+            if (tabName === "DuyetXe" && !duyetXeLoaded) {
+                loadDuyetXe();
             }
         }
 
@@ -1297,27 +1350,14 @@
             if (!isXn) {
                 const inputDate = fuelDate.value;
                 const inputKm = Number(prevKm.value);
+                const lastRec = lastKmByCar[selectedPlate];
 
-                // Tìm bản ghi gần nhất trong 1 vòng lặp O(n) thay vì filter + sort
-                let lastRecord = null;
-                for (let i = 0; i < allRecords.length; i++) {
-                    const r = allRecords[i];
-                    if (r.plateNumber !== selectedPlate || r.date >= inputDate) continue;
-                    if (
-                        !lastRecord ||
-                        r.date > lastRecord.date ||
-                        (r.date === lastRecord.date && r.stt > lastRecord.stt)
-                    ) {
-                        lastRecord = r;
-                    }
-                }
-
-                if (lastRecord && inputKm < lastRecord.endKm) {
+                if (lastRec && lastRec.date < inputDate && inputKm < lastRec.endKm) {
                     alert(
                         `❌ Km không hợp lệ!\n\n` +
                         `Xe: ${selectedPlate}\n` +
-                        `Ngày trước: ${lastRecord.date}\n` +
-                        `Km trước: ${formatNumber(lastRecord.endKm)}\n\n` +
+                        `Ngày trước: ${lastRec.date}\n` +
+                        `Km trước: ${formatNumber(lastRec.endKm)}\n\n` +
                         `Km nhập phải >= Km trước`
                     );
                     prevKm.focus();
@@ -1334,26 +1374,13 @@
                 prevKm: prevKm.value
             };
 
-            setSubmitFuelLoading(true);
+            isSubmittingFuel = true;
+            setBtnLoading(btnSubmitFuel, true, "Đang gửi...", "Đăng ký");
             jsonp(CONFIG.API + "?action=add&data=" + encodeURIComponent(JSON.stringify(data)), "add");
         });
 
-        function initPivotYear() {
-            const years = Object.keys(pivotCache).map(Number).filter(Boolean).sort((a, b) => a - b);
-            const currentY = new Date().getFullYear();
-            if (years.length === 0) years.push(currentY);
-
-            const prevVal = pivotYear.value;
-            pivotYear.innerHTML = years.map(y => `<option value="${y}">${y}</option>`).join("");
-            if (prevVal && years.indexOf(Number(prevVal)) !== -1) {
-                pivotYear.value = prevVal;
-            } else {
-                pivotYear.value = years.indexOf(currentY) !== -1 ? currentY : years[years.length - 1];
-            }
-        }
-
-        // ===== INIT =====
-        initApp();
+        // ===== INIT (SIÊU NHẸ: chỉ tải cars + lastKmByCar) =====
+        initFormOnly();
         openTab({ currentTarget: document.querySelector(".tablinks") }, "DangKy");
     </script>
 </body>
