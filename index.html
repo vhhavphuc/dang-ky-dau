@@ -184,6 +184,71 @@
             background: #e9ecef !important;
         }
 
+        .top-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 16px;
+        }
+        .top-bar h2 { margin: 0; }
+        .lang-switch {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255, 255, 255, 0.16);
+            padding: 6px 12px;
+            border-radius: 999px;
+            color: white;
+            font-size: 13px;
+            font-weight: 600;
+            user-select: none;
+            backdrop-filter: blur(4px);
+        }
+        .lang-switch span { opacity: 0.7; transition: opacity 0.2s ease; }
+        .lang-switch span.active-lang { opacity: 1; text-decoration: underline; text-underline-offset: 3px; }
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 44px;
+            height: 24px;
+            margin: 0;
+        }
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+            margin: 0;
+            padding: 0;
+        }
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-color: rgba(255, 255, 255, 0.35);
+            transition: 0.25s;
+            border-radius: 24px;
+        }
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: 0.25s;
+            border-radius: 50%;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+        }
+        .switch input:checked + .slider {
+            background-color: #f59e0b;
+        }
+        .switch input:checked + .slider:before {
+            transform: translateX(20px);
+        }
+
         /* Responsive cho Mobile & Tablet */
         @media (max-width: 900px) {
             .grid { grid-template-columns: 1fr; }
@@ -209,43 +274,53 @@
 </head>
 <body>
     <div class="container">
-        <h2>⛽ BẢNG TỔNG HỢP THEO DÕI LÃNH DẦU DIEZEN QLK</h2>
+        <div class="top-bar">
+            <h2 data-i18n="appTitle">⛽ BẢNG TỔNG HỢP THEO DÕI LÃNH DẦU DIEZEN QLK</h2>
+            <div class="lang-switch" title="Chuyển ngôn ngữ / 切換語言">
+                <span id="langLabelVi" class="active-lang">VN</span>
+                <label class="switch">
+                    <input type="checkbox" id="langToggle" aria-label="Language switch">
+                    <span class="slider"></span>
+                </label>
+                <span id="langLabelZh">繁中</span>
+            </div>
+        </div>
 
         <div class="tab">
-            <button class="tablinks" onclick="openTab(event, 'DangKy')">ĐĂNG KÝ DẦU</button>
-            <button class="tablinks" onclick="openTab(event, 'TongHop')">TỔNG HỢP</button>
-            <button class="tablinks" onclick="openTab(event, 'DuyetXe')">DUYỆT XE</button>
+            <button class="tablinks" onclick="openTab(event, 'DangKy')" data-i18n="tabDangKy">ĐĂNG KÝ DẦU</button>
+            <button class="tablinks" onclick="openTab(event, 'TongHop')" data-i18n="tabTongHop">TỔNG HỢP</button>
+            <button class="tablinks" onclick="openTab(event, 'DuyetXe')" data-i18n="tabDuyetXe">DUYỆT XE</button>
         </div>
 
         <!-- TAB ĐĂNG KÝ -->
         <div id="DangKy" class="tabcontent">
             <div class="card">
-                <h3>Đăng ký lấy dầu</h3>
+                <h3 data-i18n="regTitle">Đăng ký lấy dầu</h3>
                 <form id="fuelForm">
-                    <label id="FuelDateLabel">Ngày cần lấy dầu <span id="FuelDateShow"></span></label>
+                    <label id="FuelDateLabel" data-i18n="fuelDateLabel">Ngày cần lấy dầu</label>
                     <input id="fuelDate" type="date" required>
                     <select id="driverName" required>
-                        <option value="">Chọn số thẻ lái xe</option>
+                        <option value="" data-i18n="selectDriver">Chọn số thẻ lái xe</option>
                     </select>
                     <select id="plateNumber" required>
-                        <option value="">Chọn biển số xe</option>
+                        <option value="" data-i18n="selectPlate">Chọn biển số xe</option>
                     </select>
-                    <input id="fuelAmount" type="number" placeholder="Số lít dầu đăng ký" required>
-                    <label id="kDateLabel">Km cuối ngày <span id="kDateShow"></span></label>
+                    <input id="fuelAmount" type="number" data-i18n-placeholder="fuelAmountPh" placeholder="Số lít dầu đăng ký" required>
+                    <label id="kDateLabel" data-i18n="kDateLabel">Km cuối ngày</label>
                     <input id="kDate" type="date" required>
-                    <label id="prevKmLabel">Số Km cuối ngày <span id="prevKmDate"></span></label>
-                    <input id="prevKm" type="number" placeholder="Nhập Km cuối ngày" required>
-                    <button type="submit" id="btnSubmitFuel">Đăng ký</button>
+                    <label id="prevKmLabel" data-i18n="prevKmLabel">Số Km cuối ngày</label>
+                    <input id="prevKm" type="number" data-i18n-placeholder="prevKmPh" placeholder="Nhập Km cuối ngày" required>
+                    <button type="submit" id="btnSubmitFuel" data-i18n="btnSubmit">Đăng ký</button>
                 </form>
             </div>
 
             <div class="card">
-                <h3>Bộ lọc bảng chi tiết</h3>
-                <label>Ngày bắt đầu</label>
+                <h3 data-i18n="filterDetailTitle">Bộ lọc bảng chi tiết</h3>
+                <label data-i18n="startDateLabel">Ngày bắt đầu</label>
                 <input type="date" id="startDate">
-                <label>Ngày kết thúc</label>
+                <label data-i18n="endDateLabel">Ngày kết thúc</label>
                 <input type="date" id="endDate">
-                <input id="filterCar" list="filterPlateNumbers" placeholder="Tất cả xe">
+                <input id="filterCar" list="filterPlateNumbers" data-i18n-placeholder="allCarsPh" placeholder="Tất cả xe">
                 <datalist id="filterPlateNumbers">
                     <option value="">
                     <option value="88LD-00031"><option value="88LD-0093"><option value="88LD-01303">
@@ -255,26 +330,33 @@
                     <option value="88A-75215"><option value="88B-10174"><option value="88A-84130">
                     <option value="88B-10048"><option value="88B-10047"><option value="88A-84590">
                 </datalist>
-                <button id="btnRefreshDangKy" class="btn-refresh" onclick="loadDangKyTable()">Làm mới</button>
-                <button onclick="loadDangKyTable()">Lọc</button>
-                <button onclick="filterToday()">Hôm nay</button>
-                <button onclick="clearFilter()">Bỏ lọc</button>
-                <button onclick="exportExcel('DangKy')">Xuất Excel</button>
-                <p id="dangKyStatus" class="status-hint">Chưa tải bảng chi tiết — bấm "Làm mới" hoặc "Lọc" để xem.</p>
+                <button id="btnRefreshDangKy" class="btn-refresh" onclick="loadDangKyTable()" data-i18n="btnRefresh">Làm mới</button>
+                <button onclick="loadDangKyTable()" data-i18n="btnFilter">Lọc</button>
+                <button onclick="filterToday()" data-i18n="btnToday">Hôm nay</button>
+                <button onclick="clearFilter()" data-i18n="btnClearFilter">Bỏ lọc</button>
+                <button onclick="exportExcel('DangKy')" data-i18n="btnExportExcel">Xuất Excel</button>
+                <p id="dangKyStatus" class="status-hint" data-i18n="dangKyInitHint">Chưa tải bảng chi tiết — bấm "Làm mới" hoặc "Lọc" để xem.</p>
             </div>
 
             <div class="card">
-                <h3>Bảng chi tiết nhu cầu lãnh dầu</h3>
+                <h3 data-i18n="detailTableTitle">Bảng chi tiết nhu cầu lãnh dầu</h3>
                 <div class="table-wrap">
                     <table>
                         <thead>
                             <tr>
-                                <th>STT</th><th>Ngày</th><th>Xe</th><th>Lần</th><th>Lái xe</th>
-                                <th>Lít</th><th>Km cuối ngày</th><th>Ngày khai km</th><th>Thời gian tạo</th>
+                                <th data-i18n="colStt">STT</th>
+                                <th data-i18n="colDate">Ngày</th>
+                                <th data-i18n="colCar">Xe</th>
+                                <th data-i18n="colLan">Lần</th>
+                                <th data-i18n="colDriver">Lái xe</th>
+                                <th data-i18n="colLiters">Lít</th>
+                                <th data-i18n="colEndKm">Km cuối ngày</th>
+                                <th data-i18n="colKDate">Ngày khai km</th>
+                                <th data-i18n="colCreatedAt">Thời gian tạo</th>
                             </tr>
                         </thead>
                         <tbody id="recordsTable">
-                            <tr><td colspan="9" style="color:#888; padding:20px;">Chưa tải dữ liệu — bấm <strong>Làm mới</strong> hoặc <strong>Lọc</strong> để xem danh sách.</td></tr>
+                            <tr><td colspan="9" style="color:#888; padding:20px;" data-i18n="dangKyInitHint">Chưa tải dữ liệu — bấm Làm mới hoặc Lọc để xem danh sách.</td></tr>
                         </tbody>
                     </table>
                 </div>
@@ -286,13 +368,13 @@
             <!-- KHỐI 1: KPI + BIỂU ĐỒ NGÀY & XE (theo khoảng ngày) -->
             <div class="card">
                 <div class="section-header">
-                    <h3>Khối 1: Bộ lọc KPI & Biểu đồ theo ngày / xe</h3>
+                    <h3 data-i18n="block1Title">Khối 1: Bộ lọc KPI & Biểu đồ theo ngày / xe</h3>
                 </div>
-                <label>Ngày bắt đầu</label>
+                <label data-i18n="startDateLabel">Ngày bắt đầu</label>
                 <input type="date" id="startDateTongHop">
-                <label>Ngày kết thúc</label>
+                <label data-i18n="endDateLabel">Ngày kết thúc</label>
                 <input type="date" id="endDateTongHop">
-                <input id="filterCarTongHop" list="filterPlateNumbersTongHop" placeholder="Tất cả xe">
+                <input id="filterCarTongHop" list="filterPlateNumbersTongHop" data-i18n-placeholder="allCarsPh" placeholder="Tất cả xe">
                 <datalist id="filterPlateNumbersTongHop">
                     <option value="">
                     <option value="88LD-00031"><option value="88LD-0093"><option value="88LD-01303">
@@ -302,22 +384,22 @@
                     <option value="88A-75215"><option value="88B-10174"><option value="88A-84130">
                     <option value="88B-10048"><option value="88B-10047"><option value="88A-84590">
                 </datalist>
-                <button id="btnRefreshBlock1" class="btn-refresh" onclick="loadTongHopBlock1()">Làm mới KPI & Biểu đồ ngày/xe</button>
-                <button onclick="filterTodayTongHop()">Hôm nay</button>
-                <button onclick="clearFilterTongHop()">Bỏ lọc</button>
-                <button onclick="exportExcel('TongHop')">Xuất Excel</button>
-                <p id="block1Status" class="status-hint">Chưa tải dữ liệu — bấm "Làm mới KPI & Biểu đồ ngày/xe" để xem.</p>
+                <button id="btnRefreshBlock1" class="btn-refresh" onclick="loadTongHopBlock1()" data-i18n="btnRefreshBlock1">Làm mới KPI & Biểu đồ ngày/xe</button>
+                <button onclick="filterTodayTongHop()" data-i18n="btnToday">Hôm nay</button>
+                <button onclick="clearFilterTongHop()" data-i18n="btnClearFilter">Bỏ lọc</button>
+                <button onclick="exportExcel('TongHop')" data-i18n="btnExportExcel">Xuất Excel</button>
+                <p id="block1Status" class="status-hint" data-i18n="block1InitHint">Chưa tải dữ liệu — bấm "Làm mới KPI & Biểu đồ ngày/xe" để xem.</p>
             </div>
 
             <div class="dashboard">
-                <div class="stat"><h3 id="totalFuel">0</h3><p>TỔNG SỐ LÍT XIN LÃNH</p></div>
-                <div class="stat"><h3 id="totalTrips">0</h3><p>TỔNG SỐ LẦN ĐĂNG KÝ</p></div>
-                <div class="stat"><h3 id="totalKm">0</h3><p>TỔNG SỐ KM ĐÃ ĐI</p></div>
-                <div class="stat"><h3 id="avgFuel">0</h3><p>TRUNG BÌNH LÍT/LẦN</p></div>
+                <div class="stat"><h3 id="totalFuel">0</h3><p data-i18n="kpiTotalFuel">TỔNG SỐ LÍT XIN LÃNH</p></div>
+                <div class="stat"><h3 id="totalTrips">0</h3><p data-i18n="kpiTotalTrips">TỔNG SỐ LẦN ĐĂNG KÝ</p></div>
+                <div class="stat"><h3 id="totalKm">0</h3><p data-i18n="kpiTotalKm">TỔNG SỐ KM ĐÃ ĐI</p></div>
+                <div class="stat"><h3 id="avgFuel">0</h3><p data-i18n="kpiAvgFuel">TRUNG BÌNH LÍT/LẦN</p></div>
             </div>
 
             <div class="card">
-                <h3>BIỂU ĐỒ NHU CẦU LÃNH DẦU THEO NGÀY ( Lít )</h3>
+                <h3 data-i18n="chartDayTitle">BIỂU ĐỒ NHU CẦU LÃNH DẦU THEO NGÀY ( Lít )</h3>
                 <div class="chart-wrap">
                     <div class="chart-inner" id="chartDayInner">
                         <canvas id="chartDay"></canvas>
@@ -325,7 +407,7 @@
                 </div>
             </div>
             <div class="card">
-                <h3>TOP XE TIÊU THỤ THEO KHOẢNG NGÀY ( Lít )</h3>
+                <h3 data-i18n="chartCarTitle">TOP XE TIÊU THỤ THEO KHOẢNG NGÀY ( Lít )</h3>
                 <div class="chart-wrap">
                     <div class="chart-inner" id="chartCarInner">
                         <canvas id="chartCar"></canvas>
@@ -336,19 +418,19 @@
             <!-- KHỐI 2: XU HƯỚNG THÁNG & PIVOT THEO NĂM -->
             <div class="card">
                 <div class="section-header">
-                    <h3>Khối 2: Xu hướng theo tháng & Bảng tổng hợp Pivot theo năm</h3>
+                    <h3 data-i18n="block2Title">Khối 2: Xu hướng theo tháng & Bảng tổng hợp Pivot theo năm</h3>
                     <div>
-                        <button id="btnRefreshBlock2" class="btn-refresh" onclick="loadTongHopBlock2()">Làm mới Pivot & Xu hướng tháng</button>
-                        <button onclick="exportPivot()">Xuất Pivot</button>
+                        <button id="btnRefreshBlock2" class="btn-refresh" onclick="loadTongHopBlock2()" data-i18n="btnRefreshBlock2">Làm mới Pivot & Xu hướng tháng</button>
+                        <button onclick="exportPivot()" data-i18n="btnExportPivot">Xuất Pivot</button>
                     </div>
                 </div>
-                <label>Năm</label>
+                <label data-i18n="yearLabel">Năm</label>
                 <select id="pivotYear" onchange="onPivotYearChange()"></select>
-                <p id="block2Status" class="status-hint">Chưa tải dữ liệu — bấm "Làm mới Pivot & Xu hướng tháng" để xem.</p>
+                <p id="block2Status" class="status-hint" data-i18n="block2InitHint">Chưa tải dữ liệu — bấm "Làm mới Pivot & Xu hướng tháng" để xem.</p>
             </div>
 
             <div class="card">
-                <h3>XU HƯỚNG LÃNH THEO THÁNG ( Lít )</h3>
+                <h3 data-i18n="chartMonthTitle">XU HƯỚNG LÃNH THEO THÁNG ( Lít )</h3>
                 <div class="chart-wrap">
                     <div class="chart-inner" id="chartMonthInner">
                         <canvas id="chartMonth"></canvas>
@@ -356,12 +438,12 @@
                 </div>
             </div>
             <div class="card">
-                <h3>TỔNG HỢP SỐ LƯỢNG LÃNH THEO THÁNG ( Lít )</h3>
+                <h3 data-i18n="pivotTableTitle">TỔNG HỢP SỐ LƯỢNG LÃNH THEO THÁNG ( Lít )</h3>
                 <div class="table-wrap">
                     <table class="pivot-table">
                         <thead id="pivotHead"></thead>
                         <tbody id="pivotBody">
-                            <tr><td style="color:#888; padding:20px;">Chưa tải dữ liệu — bấm <strong>Làm mới Pivot & Xu hướng tháng</strong> ở trên để xem.</td></tr>
+                            <tr><td style="color:#888; padding:20px;" data-i18n="block2InitHint">Chưa tải dữ liệu — bấm Làm mới Pivot & Xu hướng tháng ở trên để xem.</td></tr>
                         </tbody>
                     </table>
                 </div>
@@ -372,52 +454,59 @@
         <div id="DuyetXe" class="tabcontent">
             <div class="grid">
                 <div class="card">
-                    <h3>Duyệt xe</h3>
-                    <label>Mã phiếu duyệt / Lý do hủy</label>
-                    <input id="maPhieu" placeholder="Nhập mã phiếu duyệt hoặc lý do hủy">
-                    <label>Tên người duyệt</label>
+                    <h3 data-i18n="approveTitle">Duyệt xe</h3>
+                    <label data-i18n="voucherOrReasonLabel">Mã phiếu duyệt / Lý do hủy</label>
+                    <input id="maPhieu" data-i18n-placeholder="voucherOrReasonPh" placeholder="Nhập mã phiếu duyệt hoặc lý do hủy">
+                    <label data-i18n="approverLabel">Tên người duyệt</label>
                     <select id="duyetName">
-                        <option value="">-- Chọn người duyệt --</option>
+                        <option value="" data-i18n="selectApprover">-- Chọn người duyệt --</option>
                     </select>
-                    <button id="btnDuyetXe" onclick="duyetXe('DUYET')">Duyệt xe</button>
-                    <button id="btnHuyDonChuaDuyet" class="btn-danger" onclick="duyetXe('HUY')">Hủy duyệt</button>
+                    <button id="btnDuyetXe" onclick="duyetXe('DUYET')" data-i18n="btnApprove">Duyệt xe</button>
+                    <button id="btnHuyDonChuaDuyet" class="btn-danger" onclick="duyetXe('HUY')" data-i18n="btnCancelApprove">Hủy duyệt</button>
                 </div>
 
                 <div class="card">
-                    <h3 style="color:#b02a37;">Hủy duyệt chuyến (đã duyệt)</h3>
-                    <label>Chọn biển số xe</label>
+                    <h3 style="color:#b02a37;" data-i18n="cancelApprovedTitle">Hủy duyệt chuyến (đã duyệt)</h3>
+                    <label data-i18n="selectPlateLabel">Chọn biển số xe</label>
                     <select id="huyPlateNumber">
-                        <option value="">Chọn biển số xe</option>
+                        <option value="" data-i18n="selectPlate">Chọn biển số xe</option>
                     </select>
-                    <label>Ngày cần hủy</label>
+                    <label data-i18n="cancelDateLabel">Ngày cần hủy</label>
                     <input id="huyDate" type="date">
-                    <label>Mã phiếu duyệt cần hủy</label>
-                    <input id="huyMaPhieu" placeholder="Nhập mã phiếu duyệt cần hủy">
-                    <label>Mật khẩu hủy</label>
-                    <input id="huyPass" type="password" placeholder="Nhập mật khẩu để hủy" autocomplete="off">
-                    <button id="btnHuyDuyet" class="btn-danger" onclick="huyDuyet()">Hủy duyệt</button>
+                    <label data-i18n="cancelVoucherLabel">Mã phiếu duyệt cần hủy</label>
+                    <select id="huyMaPhieu">
+                        <option value="" data-i18n="selectCarDateFirst">-- Chọn xe và ngày trước --</option>
+                    </select>
+                    <label data-i18n="cancelPassLabel">Mật khẩu hủy</label>
+                    <input id="huyPass" type="password" data-i18n-placeholder="cancelPassPh" placeholder="Nhập mật khẩu để hủy" autocomplete="off">
+                    <button id="btnHuyDuyet" class="btn-danger" onclick="huyDuyet()" data-i18n="btnCancelApprove">Hủy duyệt</button>
                 </div>
             </div>
 
             <div class="card">
                 <div class="section-header">
-                    <h3>Danh sách đăng ký chưa duyệt</h3>
-                    <button id="btnRefreshDuyet" class="btn-refresh" onclick="loadDuyetXe()">Làm mới danh sách</button>
+                    <h3 data-i18n="unapprovedListTitle">Danh sách đăng ký chưa duyệt</h3>
+                    <button id="btnRefreshDuyet" class="btn-refresh" onclick="loadDuyetXe()" data-i18n="btnRefreshList">Làm mới danh sách</button>
                 </div>
                 <div class="duyet-info" id="duyetInfo" style="display:none;">
-                    Đã chọn: <strong id="selectedCar"></strong> - Ngày: <strong id="selectedDate"></strong> - <strong id="selectedLan"></strong>
+                    <span data-i18n="selectedPrefix">Đã chọn:</span> <strong id="selectedCar"></strong> - <span data-i18n="colDate">Ngày</span>: <strong id="selectedDate"></strong> - <strong id="selectedLan"></strong>
                 </div>
                 <div class="table-wrap">
                     <table>
                         <thead>
                             <tr>
-                                <th style="width:48px">Chọn</th>
-                                <th>STT</th><th>Ngày</th><th>Xe</th><th>Lần</th><th>Lái xe</th>
-                                <th>Lít</th><th>Thời gian tạo</th>
+                                <th style="width:48px" data-i18n="colSelect">Chọn</th>
+                                <th data-i18n="colStt">STT</th>
+                                <th data-i18n="colDate">Ngày</th>
+                                <th data-i18n="colCar">Xe</th>
+                                <th data-i18n="colLan">Lần</th>
+                                <th data-i18n="colDriver">Lái xe</th>
+                                <th data-i18n="colLiters">Lít</th>
+                                <th data-i18n="colCreatedAt">Thời gian tạo</th>
                             </tr>
                         </thead>
                         <tbody id="unapprovedTable">
-                            <tr><td colspan="8" style="color:#888; padding:20px;">Đang chờ tải dữ liệu...</td></tr>
+                            <tr><td colspan="8" style="color:#888; padding:20px;" data-i18n="waitingLoad">Đang chờ tải dữ liệu...</td></tr>
                         </tbody>
                     </table>
                 </div>
@@ -428,15 +517,260 @@
 
     <script>
         const CONFIG = {
-            API: "https://script.google.com/macros/s/AKfycbwdwEn7yDtylLdMIXh7BsHLtunwYV2XnFaWC_D9Vi8YosPxHnY7x075SUhY9bR0v_xD/exec",
+            API: "https://script.google.com/macros/s/AKfycbz7YTrOEG8RZJi4XM3tIxkhcEQwVhDUqRbw-AL51Lja0cWAbRyuL46Idi5ARRzOFOOD/exec",
             JSONP_TIMEOUT_MS: 25000,
             TABLE_LIMIT: 300,
             CARS_STORAGE_KEY: "fuel_cars_cache_v1",
-            DRIVERS_STORAGE_KEY: "fuel_drivers_cache_v1"
+            DRIVERS_STORAGE_KEY: "fuel_drivers_cache_v1",
+            LANG_STORAGE_KEY: "fuel_lang_v1"
         };
 
         const MONTHS = ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12"];
         const NUM_FMT = new Intl.NumberFormat("vi-VN");
+
+        // ===== ĐA NGÔN NGỮ: TIẾNG VIỆT (vi) / TIẾNG TRUNG PHỒN THỂ (zh) =====
+        const I18N = {
+            vi: {
+                pageTitle: "Bảng tổng hợp theo dõi lãnh dầu Diezen QLK",
+                appTitle: "⛽ BẢNG TỔNG HỢP THEO DÕI LÃNH DẦU DIEZEN QLK",
+                tabDangKy: "ĐĂNG KÝ DẦU",
+                tabTongHop: "TỔNG HỢP",
+                tabDuyetXe: "DUYỆT XE",
+                regTitle: "Đăng ký lấy dầu",
+                fuelDateLabel: "Ngày cần lấy dầu",
+                selectDriver: "Chọn số thẻ lái xe",
+                selectPlate: "Chọn biển số xe",
+                fuelAmountPh: "Số lít dầu đăng ký",
+                kDateLabel: "Km cuối ngày",
+                prevKmLabel: "Số Km cuối",
+                prevKmOptionalLabel: "Số Km cuối (không bắt buộc)",
+                prevKmPh: "Nhập Km cuối ngày",
+                btnSubmit: "Đăng ký",
+                filterDetailTitle: "Bộ lọc bảng chi tiết",
+                startDateLabel: "Ngày bắt đầu",
+                endDateLabel: "Ngày kết thúc",
+                allCarsPh: "Tất cả xe",
+                btnRefresh: "Làm mới",
+                btnFilter: "Lọc",
+                btnToday: "Hôm nay",
+                btnClearFilter: "Bỏ lọc",
+                btnExportExcel: "Xuất Excel",
+                dangKyInitHint: "Chưa tải bảng chi tiết — bấm \"Làm mới\" hoặc \"Lọc\" để xem.",
+                detailTableTitle: "Bảng chi tiết nhu cầu lãnh dầu",
+                colStt: "STT",
+                colDate: "Ngày",
+                colCar: "Xe",
+                colLan: "Lần",
+                colDriver: "Lái xe",
+                colLiters: "Lít",
+                colEndKm: "Km cuối ngày",
+                colKDate: "Ngày khai km",
+                colCreatedAt: "Thời gian tạo",
+                colSelect: "Chọn",
+                colTotal: "Tổng",
+                rowTotal: "Total",
+                block1Title: "Khối 1: Bộ lọc KPI & Biểu đồ theo ngày / xe",
+                btnRefreshBlock1: "Làm mới KPI & Biểu đồ ngày/xe",
+                block1InitHint: "Chưa tải dữ liệu — bấm \"Làm mới KPI & Biểu đồ ngày/xe\" để xem.",
+                kpiTotalFuel: "TỔNG SỐ LÍT XIN LÃNH",
+                kpiTotalTrips: "TỔNG SỐ LẦN ĐĂNG KÝ",
+                kpiTotalKm: "TỔNG SỐ KM ĐÃ ĐI",
+                kpiAvgFuel: "TRUNG BÌNH LÍT/LẦN",
+                chartDayTitle: "BIỂU ĐỒ NHU CẦU LÃNH DẦU THEO NGÀY ( Lít )",
+                chartCarTitle: "TOP XE TIÊU THỤ THEO KHOẢNG NGÀY ( Lít )",
+                block2Title: "Khối 2: Xu hướng theo tháng & Bảng tổng hợp Pivot theo năm",
+                btnRefreshBlock2: "Làm mới Pivot & Xu hướng tháng",
+                btnExportPivot: "Xuất Pivot",
+                yearLabel: "Năm",
+                block2InitHint: "Chưa tải dữ liệu — bấm \"Làm mới Pivot & Xu hướng tháng\" để xem.",
+                chartMonthTitle: "XU HƯỚNG LÃNH THEO THÁNG ( Lít )",
+                pivotTableTitle: "TỔNG HỢP SỐ LƯỢNG LÃNH THEO THÁNG ( Lít )",
+                approveTitle: "Duyệt xe",
+                voucherOrReasonLabel: "Mã phiếu duyệt / Lý do hủy",
+                voucherOrReasonPh: "Nhập mã phiếu duyệt hoặc lý do hủy",
+                approverLabel: "Tên người duyệt",
+                selectApprover: "-- Chọn người duyệt --",
+                btnApprove: "Duyệt xe",
+                btnCancelApprove: "Hủy duyệt",
+                cancelApprovedTitle: "Hủy duyệt chuyến (đã duyệt)",
+                selectPlateLabel: "Chọn biển số xe",
+                cancelDateLabel: "Ngày cần hủy",
+                cancelVoucherLabel: "Mã phiếu duyệt cần hủy",
+                selectCarDateFirst: "-- Chọn xe và ngày trước --",
+                cancelPassLabel: "Mật khẩu hủy",
+                cancelPassPh: "Nhập mật khẩu để hủy",
+                unapprovedListTitle: "Danh sách đăng ký chưa duyệt",
+                btnRefreshList: "Làm mới danh sách",
+                selectedPrefix: "Đã chọn:",
+                waitingLoad: "Đang chờ tải dữ liệu...",
+                noDataInRange: "Không có dữ liệu trong khoảng lọc.",
+                noUnapproved: "Không có xe nào cần duyệt",
+                totalUnapprovedZero: "Tổng: 0 xe chưa duyệt",
+                totalUnapproved: "Tổng: {n} xe chưa duyệt",
+                showingUnapproved: "Hiển thị {shown} / {total} xe chưa duyệt",
+                lanLabel: "Lần {n}",
+                chartUnit: "Lít",
+                chartMonthUnit: "Lít dầu"
+            },
+            zh: {
+                pageTitle: "柴油領用追蹤彙總表 (QLK)",
+                appTitle: "⛽ 柴油領用追蹤彙總表 (QLK)",
+                tabDangKy: "領油登記",
+                tabTongHop: "統計彙總",
+                tabDuyetXe: "車輛核准",
+                regTitle: "登記領油",
+                fuelDateLabel: "預計領油日期",
+                selectDriver: "選擇司機卡號",
+                selectPlate: "選擇車牌號碼",
+                fuelAmountPh: "登記領油公升數",
+                kDateLabel: "當日結束里程日期",
+                prevKmLabel: "當日結束里程數 (Km)",
+                prevKmOptionalLabel: "當日結束里程數 (選填)",
+                prevKmPh: "輸入當日結束里程數",
+                btnSubmit: "登記",
+                filterDetailTitle: "明細表篩選",
+                startDateLabel: "開始日期",
+                endDateLabel: "結束日期",
+                allCarsPh: "全部車輛",
+                btnRefresh: "重新整理",
+                btnFilter: "篩選",
+                btnToday: "今天",
+                btnClearFilter: "清除篩選",
+                btnExportExcel: "匯出 Excel",
+                dangKyInitHint: "尚未載入明細表 — 請點擊「重新整理」或「篩選」查看。",
+                detailTableTitle: "領油需求明細表",
+                colStt: "序號",
+                colDate: "日期",
+                colCar: "車牌",
+                colLan: "次數",
+                colDriver: "司機",
+                colLiters: "公升",
+                colEndKm: "結束里程",
+                colKDate: "申報里程日期",
+                colCreatedAt: "建立時間",
+                colSelect: "選擇",
+                colTotal: "合計",
+                rowTotal: "合計",
+                block1Title: "區塊 1：KPI 與每日／車輛圖表篩選",
+                btnRefreshBlock1: "重新整理 KPI 與每日／車輛圖表",
+                block1InitHint: "尚未載入資料 — 請點擊「重新整理 KPI 與每日／車輛圖表」查看。",
+                kpiTotalFuel: "總申請領油公升數",
+                kpiTotalTrips: "總登記次數",
+                kpiTotalKm: "總行駛里程 (Km)",
+                kpiAvgFuel: "平均公升數／次",
+                chartDayTitle: "每日領油需求趨勢圖（公升）",
+                chartCarTitle: "區間車輛耗油排行（公升）",
+                block2Title: "區塊 2：每月趨勢與年度彙總表 (Pivot)",
+                btnRefreshBlock2: "重新整理年度彙總與月趨勢",
+                btnExportPivot: "匯出 Pivot",
+                yearLabel: "年份",
+                block2InitHint: "尚未載入資料 — 請點擊「重新整理年度彙總與月趨勢」查看。",
+                chartMonthTitle: "每月領油趨勢圖（公升）",
+                pivotTableTitle: "每月領油量彙總表（公升）",
+                approveTitle: "核准車輛",
+                voucherOrReasonLabel: "核准單號／取消原因",
+                voucherOrReasonPh: "輸入核准單號或取消原因",
+                approverLabel: "核准人員",
+                selectApprover: "-- 選擇核准人員 --",
+                btnApprove: "核准車輛",
+                btnCancelApprove: "取消核准",
+                cancelApprovedTitle: "取消已核准車次",
+                selectPlateLabel: "選擇車牌號碼",
+                cancelDateLabel: "取消日期",
+                cancelVoucherLabel: "欲取消之核准單號",
+                selectCarDateFirst: "-- 請先選擇車牌與日期 --",
+                cancelPassLabel: "取消密碼",
+                cancelPassPh: "輸入密碼以取消",
+                unapprovedListTitle: "待核准登記清單",
+                btnRefreshList: "重新整理清單",
+                selectedPrefix: "已選擇：",
+                waitingLoad: "等待載入資料...",
+                noDataInRange: "篩選區間內無資料。",
+                noUnapproved: "目前沒有待核准車輛",
+                totalUnapprovedZero: "共計：0 筆待核准",
+                totalUnapproved: "共計：{n} 筆待核准",
+                showingUnapproved: "顯示 {shown} / {total} 筆待核准",
+                lanLabel: "第 {n} 次",
+                chartUnit: "公升",
+                chartMonthUnit: "公升"
+            }
+        };
+
+        let currentLang = (function () {
+            try {
+                return localStorage.getItem(CONFIG.LANG_STORAGE_KEY) === "zh" ? "zh" : "vi";
+            } catch (e) {
+                return "vi";
+            }
+        })();
+
+        function t(key, vars) {
+            let str = (I18N[currentLang] && I18N[currentLang][key]) || I18N.vi[key] || key;
+            if (vars) {
+                for (const k in vars) {
+                    str = str.replace("{" + k + "}", vars[k]);
+                }
+            }
+            return str;
+        }
+
+        function applyLanguage(lang) {
+            currentLang = lang === "zh" ? "zh" : "vi";
+            try { localStorage.setItem(CONFIG.LANG_STORAGE_KEY, currentLang); } catch (e) {}
+
+            document.documentElement.lang = currentLang === "zh" ? "zh-Hant" : "vi";
+            document.title = t("pageTitle");
+
+            const toggle = document.getElementById("langToggle");
+            if (toggle) toggle.checked = currentLang === "zh";
+            document.getElementById("langLabelVi").classList.toggle("active-lang", currentLang === "vi");
+            document.getElementById("langLabelZh").classList.toggle("active-lang", currentLang === "zh");
+
+            document.querySelectorAll("[data-i18n]").forEach(el => {
+                const key = el.getAttribute("data-i18n");
+                el.textContent = t(key);
+            });
+            document.querySelectorAll("[data-i18n-placeholder]").forEach(el => {
+                const key = el.getAttribute("data-i18n-placeholder");
+                el.placeholder = t(key);
+            });
+
+            // Cập nhật các thành phần động theo ngôn ngữ mới
+            updatePrevKmRequirement();
+            if (driverName.options.length > 0 && driverName.options[0].value === "") {
+                driverName.options[0].textContent = t("selectDriver");
+            }
+            if (plateNumber.options.length > 0 && plateNumber.options[0].value === "") {
+                plateNumber.options[0].textContent = t("selectPlate");
+            }
+            if (huyPlateNumber.options.length > 0 && huyPlateNumber.options[0].value === "") {
+                huyPlateNumber.options[0].textContent = t("selectPlate");
+            }
+            if (duyetNameSelect.options.length > 0 && duyetNameSelect.options[0].value === "") {
+                duyetNameSelect.options[0].textContent = t("selectApprover");
+            }
+            if (huyMaPhieu.options.length === 1 && huyMaPhieu.options[0].value === "") {
+                huyMaPhieu.options[0].textContent = t("selectCarDateFirst");
+            }
+
+            if (dangKyLoaded) renderDangKyTable(dangKyRecords);
+            if (duyetXeLoaded) renderUnapprovedTable(unapprovedRecords);
+            if (selectedRecord) selectedLanEl.textContent = t("lanLabel", { n: selectedRecord.lan });
+            if (pivotLoaded) buildPivot();
+
+            if (chartDay) {
+                chartDay.data.datasets[0].label = t("chartUnit");
+                chartDay.update("none");
+            }
+            if (chartCar) {
+                chartCar.data.datasets[0].label = t("chartUnit");
+                chartCar.update("none");
+            }
+            if (chartMonth) {
+                chartMonth.data.datasets[0].label = t("chartMonthUnit");
+                chartMonth.update("none");
+            }
+        }
 
         // State tách riêng theo từng tab / khối
         let cars = [];
@@ -467,6 +801,7 @@
         let isSubmittingHuy = false;
         let lastPendingDuyet = null;
         let jsonpSeq = 0;
+        let huyMaPhieuReqSeq = 0;
 
         // Cached DOM elements
         const fuelForm = document.getElementById("fuelForm");
@@ -585,9 +920,10 @@
 
         function formatLanBadge(lan) {
             const n = Number(lan) || 1;
-            if (n >= 3) return `<span class="lan-badge lan-badge-high">Lần ${n}</span>`;
-            if (n === 2) return `<span class="lan-badge lan-badge-warn">Lần 2</span>`;
-            return `<span class="lan-badge">Lần 1</span>`;
+            const txt = t("lanLabel", { n: n });
+            if (n >= 3) return `<span class="lan-badge lan-badge-high">${txt}</span>`;
+            if (n === 2) return `<span class="lan-badge lan-badge-warn">${txt}</span>`;
+            return `<span class="lan-badge">${txt}</span>`;
         }
 
         function setBtnLoading(btn, loading, loadingText, normalText) {
@@ -624,18 +960,20 @@
             const parts = dateValue.split("-");
             const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]) - 1);
             kDate.value = formatDateLocal(d);
-            prevKm.placeholder = "Km cuối";
+            prevKm.placeholder = t("prevKmPh");
             updatePrevKmRequirement();
         }
 
         function updatePrevKmRequirement() {
             const isXn = plateNumber.value.startsWith("XN");
             prevKm.required = !isXn;
-            prevKmLabel.textContent = isXn ? "Số Km cuối (không bắt buộc)" : "Số Km cuối";
+            prevKmLabel.textContent = isXn ? t("prevKmOptionalLabel") : t("prevKmLabel");
         }
 
         fuelDate.addEventListener("change", updatePrevKmDate);
         plateNumber.addEventListener("change", updatePrevKmRequirement);
+        huyPlateNumber.addEventListener("change", loadApprovedMaPhieu);
+        huyDate.addEventListener("change", loadApprovedMaPhieu);
         updatePrevKmDate();
 
         // ===== JSONP Handler =====
@@ -688,6 +1026,9 @@
             } else if (cb === "huyDuyetCallback") {
                 isSubmittingHuy = false;
                 setBtnLoading(btnHuyDuyet, false, "Đang hủy...", "Hủy duyệt");
+            } else if (cb === "approvedMaPhieu") {
+                huyMaPhieu.disabled = false;
+                huyMaPhieu.innerHTML = '<option value="">Lỗi tải danh sách mã phiếu</option>';
             } else if (cb === "dangKyTable") {
                 setBtnLoading(btnRefreshDangKy, false, "Đang tải...", "Làm mới");
                 dangKyStatus.textContent = "Lỗi tải bảng: " + message;
@@ -747,7 +1088,7 @@
 
         function populateDriverDatalist(list) {
             const currentVal = driverName.value;
-            let html = '<option value="">Chọn số thẻ lái xe</option>';
+            let html = `<option value="">${t("selectDriver")}</option>`;
             driverMap = {};
             for (let i = 0; i < list.length; i++) {
                 const d = list[i];
@@ -769,7 +1110,7 @@
             const dataList1 = document.getElementById("filterPlateNumbers");
             const dataList2 = document.getElementById("filterPlateNumbersTongHop");
 
-            let selectHtml = '<option value="">Chọn biển số xe</option>';
+            let selectHtml = `<option value="">${t("selectPlate")}</option>`;
             let listHtml = '<option value="">';
             carMap = {};
 
@@ -793,7 +1134,7 @@
 
         function populateDuyetNames(names) {
             duyetNames = names;
-            let html = '<option value="">-- Chọn người duyệt --</option>';
+            let html = `<option value="">${t("selectApprover")}</option>`;
             for (let i = 0; i < names.length; i++) {
                 html += `<option value="${names[i]}">${names[i]}</option>`;
             }
@@ -853,6 +1194,33 @@
             setBtnLoading(btnRefreshDuyet, true, "Đang tải...", "Làm mới danh sách");
             unapprovedTable.innerHTML = '<tr><td colspan="8" style="color:#999; padding:20px;">Đang tải danh sách chưa duyệt...</td></tr>';
             jsonp(CONFIG.API + "?action=getDuyetInit", "duyetInit");
+        }
+
+        function loadApprovedMaPhieu() {
+            const plate = huyPlateNumber.value.trim();
+            const dateVal = huyDate.value;
+            huyMaPhieuReqSeq++;
+
+            if (!plate || !dateVal) {
+                huyMaPhieu.disabled = false;
+                huyMaPhieu.innerHTML = '<option value="">-- Chọn xe và ngày trước --</option>';
+                return;
+            }
+
+            const reqId = huyMaPhieuReqSeq;
+            huyMaPhieu.disabled = true;
+            huyMaPhieu.innerHTML = '<option value="">Đang tải mã phiếu đã duyệt...</option>';
+
+            const url = CONFIG.API +
+                "?action=getApprovedByCarDate" +
+                "&plate=" + encodeURIComponent(plate) +
+                "&date=" + encodeURIComponent(dateVal);
+
+            jsonp(url, "approvedMaPhieu", function () {
+                if (reqId !== huyMaPhieuReqSeq) return;
+                huyMaPhieu.disabled = false;
+                huyMaPhieu.innerHTML = '<option value="">Lỗi tải mã phiếu</option>';
+            });
         }
 
         // ===== CALLBACK HANDLER =====
@@ -953,6 +1321,25 @@
                 return;
             }
 
+            if (cb === "approvedMaPhieu") {
+                huyMaPhieu.disabled = false;
+                if (!Array.isArray(data) || data.length === 0) {
+                    huyMaPhieu.innerHTML = '<option value="">Không có phiếu đã duyệt cho xe/ngày này</option>';
+                    return;
+                }
+                let html = data.length === 1
+                    ? ""
+                    : `<option value="">-- Chọn mã phiếu cần hủy (${data.length} phiếu) --</option>`;
+                for (let i = 0; i < data.length; i++) {
+                    const item = data[i];
+                    const mp = String(item.maPhieu || "").trim();
+                    const label = `${mp} (Lần ${item.lan || 1} - ${formatNumber(item.fuelAmount)} lít - ${item.duyet || ""})`;
+                    html += `<option value="${mp}">${label}</option>`;
+                }
+                huyMaPhieu.innerHTML = html;
+                return;
+            }
+
             if (cb === "add") {
                 isSubmittingFuel = false;
                 setBtnLoading(btnSubmitFuel, false, "Đang gửi...", "Đăng ký");
@@ -1044,7 +1431,7 @@
                     // Xóa dữ liệu chọn và đưa ngày hủy về mặc định hôm nay
                     huyPlateNumber.value = "";
                     huyDate.value = formatDateLocal(new Date());
-                    huyMaPhieu.value = "";
+                    huyMaPhieu.innerHTML = '<option value="">-- Chọn xe và ngày trước --</option>';
                     huyPass.value = "";
                     // Tải lại danh sách chưa duyệt để đồng bộ lại trạng thái duyệt & số Lần
                     loadDuyetXe();
@@ -1097,7 +1484,7 @@
         // ===== RENDER TABLES =====
         function renderDangKyTable(data) {
             if (!data || data.length === 0) {
-                recordsTable.innerHTML = '<tr><td colspan="9" style="color:#888; padding:20px;">Không có dữ liệu trong khoảng lọc.</td></tr>';
+                recordsTable.innerHTML = `<tr><td colspan="9" style="color:#888; padding:20px;">${t("noDataInRange")}</td></tr>`;
                 return;
             }
             const len = Math.min(data.length, CONFIG.TABLE_LIMIT);
@@ -1125,8 +1512,8 @@
 
             if (!data || data.length === 0) {
                 unapprovedTable.innerHTML =
-                    '<tr><td colspan="8" style="color:#999; padding:20px;">Không có xe nào cần duyệt</td></tr>';
-                unapprovedCount.textContent = "Tổng: 0 xe chưa duyệt";
+                    `<tr><td colspan="8" style="color:#999; padding:20px;">${t("noUnapproved")}</td></tr>`;
+                unapprovedCount.textContent = t("totalUnapprovedZero");
                 return;
             }
 
@@ -1154,8 +1541,8 @@
                 lastSelectedRowEl = unapprovedTable.querySelector("tr.selected-row");
             }
             unapprovedCount.textContent = data.length > len
-                ? `Hiển thị ${len} / ${data.length} xe chưa duyệt`
-                : `Tổng: ${data.length} xe chưa duyệt`;
+                ? t("showingUnapproved", { shown: len, total: data.length })
+                : t("totalUnapproved", { n: data.length });
         }
 
         unapprovedTable.addEventListener("click", function (e) {
@@ -1173,7 +1560,7 @@
             duyetInfo.style.display = "block";
             selectedCarEl.textContent = selectedRecord.plateNumber;
             selectedDateEl.textContent = selectedRecord.date;
-            selectedLanEl.textContent = "Lần " + selectedRecord.lan;
+            selectedLanEl.textContent = t("lanLabel", { n: selectedRecord.lan });
 
             if (lastSelectedRowEl && lastSelectedRowEl !== tr) {
                 lastSelectedRowEl.classList.remove("selected-row");
@@ -1268,7 +1655,7 @@
                 return;
             }
             if (!maPhieuVal) {
-                alert("Vui lòng nhập mã phiếu duyệt cần hủy.");
+                alert("Vui lòng chọn mã phiếu duyệt cần hủy.");
                 huyMaPhieu.focus();
                 return;
             }
@@ -1386,7 +1773,7 @@
                     data: {
                         labels: dayLabels,
                         datasets: [{
-                            label: "Lít",
+                            label: t("chartUnit"),
                             data: dayValues,
                             borderColor: "#2a5298"
                         }]
@@ -1419,7 +1806,7 @@
                     data: {
                         labels: carLabels,
                         datasets: [{
-                            label: "Lít",
+                            label: t("chartUnit"),
                             data: carValues,
                             backgroundColor: "#2a5298"
                         }]
@@ -1476,7 +1863,7 @@
                     data: {
                         labels: MONTHS,
                         datasets: [{
-                            label: "Lít dầu",
+                            label: t("chartMonthUnit"),
                             data: monthTotal,
                             borderColor: "#ff6600",
                             backgroundColor: "rgba(255,102,0,0.2)",
@@ -1509,9 +1896,9 @@
             const { matrix, carList, monthTotal } = getFilteredPivotView();
 
             pivotHead.innerHTML =
-                "<tr><th>Xe</th>" +
+                `<tr><th>${t("colCar")}</th>` +
                 MONTHS.map(m => `<th>${year}-${m}</th>`).join("") +
-                "<th>Tổng</th></tr>";
+                `<th>${t("colTotal")}</th></tr>`;
 
             const rows = [];
 
@@ -1522,7 +1909,7 @@
                 grandTotal += v;
                 totalCells += `<td>${v === 0 ? "" : formatNumber(v)}</td>`;
             }
-            rows.push(`<tr class="pivot-total-row"><td>Total</td>${totalCells}<td>${grandTotal === 0 ? "" : formatNumber(grandTotal)}</td></tr>`);
+            rows.push(`<tr class="pivot-total-row"><td>${t("rowTotal")}</td>${totalCells}<td>${grandTotal === 0 ? "" : formatNumber(grandTotal)}</td></tr>`);
 
             for (let i = 0; i < carList.length; i++) {
                 const car = carList[i];
@@ -1693,6 +2080,10 @@
         });
 
         // ===== INIT (SIÊU NHẸ: chỉ tải cars + lastKmByCar) =====
+        document.getElementById("langToggle").addEventListener("change", function (e) {
+            applyLanguage(e.target.checked ? "zh" : "vi");
+        });
+        applyLanguage(currentLang);
         initFormOnly();
         openTab({ currentTarget: document.querySelector(".tablinks") }, "DangKy");
     </script>
