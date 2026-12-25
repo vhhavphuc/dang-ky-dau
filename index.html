@@ -1184,8 +1184,9 @@
 
             const dayLabels = Object.keys(day);
             const dayValues = Object.values(day);
-            const carLabels = Object.keys(car);
-            const carValues = Object.values(car);
+            const sortedCars = Object.entries(car).sort((a, b) => b[1] - a[1]);
+            const carLabels = sortedCars.map(item => item[0]);
+            const carValues = sortedCars.map(item => item[1]);
 
             // Tự giãn chiều rộng theo số cột/điểm để kéo ngang rõ ràng trên mobile
             document.getElementById("chartDayInner").style.minWidth = Math.max(680, dayLabels.length * 58) + "px";
