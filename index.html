@@ -45,6 +45,27 @@
         button:disabled { opacity: 0.6; cursor: not-allowed; }
         .btn-refresh { background: #198754; }
         .btn-refresh:hover { background: #146c43; }
+        .btn-danger { background: #dc3545; }
+        .btn-danger:hover { background: #bb2d3b; }
+        .lan-badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+            background: #e9ecef;
+            color: #333;
+        }
+        .lan-badge-warn {
+            background: #fff3cd;
+            color: #b45309;
+            border: 1px solid #f59e0b;
+        }
+        .lan-badge-high {
+            background: #f8d7da;
+            color: #b02a37;
+            border: 1px solid #dc3545;
+        }
         .status-hint { color: #666; font-size: 13px; margin: 8px 0 0; }
         .driver-hint { color: #198754; font-size: 13px; font-weight: 600; margin: -6px 0 10px; min-height: 18px; }
         .section-header {
@@ -248,12 +269,12 @@
                     <table>
                         <thead>
                             <tr>
-                                <th>STT</th><th>Ngày</th><th>Xe</th><th>Lái xe</th>
+                                <th>STT</th><th>Ngày</th><th>Xe</th><th>Lần</th><th>Lái xe</th>
                                 <th>Lít</th><th>Km cuối ngày</th><th>Ngày khai km</th><th>Thời gian tạo</th>
                             </tr>
                         </thead>
                         <tbody id="recordsTable">
-                            <tr><td colspan="8" style="color:#888; padding:20px;">Chưa tải dữ liệu — bấm <strong>Làm mới</strong> hoặc <strong>Lọc</strong> để xem danh sách.</td></tr>
+                            <tr><td colspan="9" style="color:#888; padding:20px;">Chưa tải dữ liệu — bấm <strong>Làm mới</strong> hoặc <strong>Lọc</strong> để xem danh sách.</td></tr>
                         </tbody>
                     </table>
                 </div>
@@ -349,15 +370,36 @@
 
         <!-- TAB DUYỆT XE -->
         <div id="DuyetXe" class="tabcontent">
-            <div class="card">
-                <h3>Duyệt xe</h3>
-                <label>Mã phiếu duyệt</label>
-                <input id="maPhieu" placeholder="Nhập mã phiếu duyệt">
-                <label>Tên người duyệt</label>
-                <select id="duyetName">
-                    <option value="">-- Chọn người duyệt --</option>
-                </select>
-                <button id="btnDuyetXe" onclick="duyetXe()">Duyệt xe</button>
+            <div class="grid">
+                <div class="card">
+                    <h3>Duyệt xe</h3>
+                    <label>Mã phiếu duyệt</label>
+                    <input id="maPhieu" placeholder="Nhập mã phiếu duyệt">
+                    <label>Tên người duyệt</label>
+                    <select id="duyetName">
+                        <option value="">-- Chọn người duyệt --</option>
+                    </select>
+                    <button id="btnDuyetXe" onclick="duyetXe()">Duyệt xe</button>
+                </div>
+
+                <div class="card">
+                    <h3 style="color:#b02a37;">Hủy duyệt chuyến</h3>
+                    <label>Chọn biển số xe</label>
+                    <select id="huyPlateNumber">
+                        <option value="">Chọn biển số xe</option>
+                    </select>
+                    <label>Ngày cần hủy</label>
+                    <input id="huyDate" type="date">
+                    <label>Lần cần hủy</label>
+                    <select id="huyLan">
+                        <option value="1">Lần 1</option>
+                        <option value="2">Lần 2</option>
+                        <option value="3">Lần 3</option>
+                    </select>
+                    <label>Mật khẩu hủy</label>
+                    <input id="huyPass" type="password" placeholder="Nhập mật khẩu để hủy" autocomplete="off">
+                    <button id="btnHuyDuyet" class="btn-danger" onclick="huyDuyet()">Hủy duyệt</button>
+                </div>
             </div>
 
             <div class="card">
@@ -366,19 +408,19 @@
                     <button id="btnRefreshDuyet" class="btn-refresh" onclick="loadDuyetXe()">Làm mới danh sách</button>
                 </div>
                 <div class="duyet-info" id="duyetInfo" style="display:none;">
-                    Đã chọn: <strong id="selectedCar"></strong> - Ngày: <strong id="selectedDate"></strong>
+                    Đã chọn: <strong id="selectedCar"></strong> - Ngày: <strong id="selectedDate"></strong> - <strong id="selectedLan"></strong>
                 </div>
                 <div class="table-wrap">
                     <table>
                         <thead>
                             <tr>
                                 <th style="width:48px">Chọn</th>
-                                <th>STT</th><th>Ngày</th><th>Xe</th><th>Lái xe</th>
+                                <th>STT</th><th>Ngày</th><th>Xe</th><th>Lần</th><th>Lái xe</th>
                                 <th>Lít</th><th>Thời gian tạo</th>
                             </tr>
                         </thead>
                         <tbody id="unapprovedTable">
-                            <tr><td colspan="7" style="color:#888; padding:20px;">Đang chờ tải dữ liệu...</td></tr>
+                            <tr><td colspan="8" style="color:#888; padding:20px;">Đang chờ tải dữ liệu...</td></tr>
                         </tbody>
                     </table>
                 </div>
@@ -389,7 +431,7 @@
 
     <script>
         const CONFIG = {
-            API: "https://script.google.com/macros/s/AKfycbxTKFOkiabzu9YMI32NxvgHdfsppYQjmQrJtmB-KmeraG9Dhm0q7aBZXvrmwsrxIjDg/exec",
+            API: "https://script.google.com/macros/s/AKfycbx0u_VWqD7jOLx8T39BCwaFbVF9ADu3JxFeJkfNhW6aJdg_jvjP9rk-Xfou9ox8o1ba/exec",
             JSONP_TIMEOUT_MS: 25000,
             TABLE_LIMIT: 300,
             CARS_STORAGE_KEY: "fuel_cars_cache_v1",
@@ -425,6 +467,7 @@
         let lastSelectedRowEl = null;
         let isSubmittingFuel = false;
         let isSubmittingDuyet = false;
+        let isSubmittingHuy = false;
         let lastPendingDuyet = null;
         let jsonpSeq = 0;
 
@@ -439,6 +482,12 @@
         const prevKmLabel = document.getElementById("prevKmLabel");
         const btnSubmitFuel = document.getElementById("btnSubmitFuel");
         const btnDuyetXe = document.getElementById("btnDuyetXe");
+        const btnHuyDuyet = document.getElementById("btnHuyDuyet");
+        const huyPlateNumber = document.getElementById("huyPlateNumber");
+        const huyDate = document.getElementById("huyDate");
+        const huyLan = document.getElementById("huyLan");
+        const huyPass = document.getElementById("huyPass");
+        const selectedLanEl = document.getElementById("selectedLan");
         const btnRefreshDangKy = document.getElementById("btnRefreshDangKy");
         const btnRefreshBlock1 = document.getElementById("btnRefreshBlock1");
         const btnRefreshBlock2 = document.getElementById("btnRefreshBlock2");
@@ -531,8 +580,16 @@
                 createdAtShort: formatDateTime(r.createdAt),
                 endKm: Number(r.endKm) || 0,
                 kDate: normalizeDateStr(r.kDate),
-                duyet: r.duyet ? String(r.duyet) : ""
+                duyet: r.duyet ? String(r.duyet) : "",
+                lan: Number(r.lan) || 1
             };
+        }
+
+        function formatLanBadge(lan) {
+            const n = Number(lan) || 1;
+            if (n >= 3) return `<span class="lan-badge lan-badge-high">Lần ${n}</span>`;
+            if (n === 2) return `<span class="lan-badge lan-badge-warn">Lần 2</span>`;
+            return `<span class="lan-badge">Lần 1</span>`;
         }
 
         function setBtnLoading(btn, loading, loadingText, normalText) {
@@ -544,6 +601,7 @@
         // Khởi tạo ngày mặc định
         const todayDate = new Date();
         fuelDate.value = formatDateLocal(todayDate);
+        huyDate.value = formatDateLocal(todayDate);
         const yesterday = new Date(todayDate);
         yesterday.setDate(yesterday.getDate() - 1);
         kDate.value = formatDateLocal(yesterday);
@@ -628,6 +686,9 @@
             } else if (cb === "duyetXeCallback") {
                 isSubmittingDuyet = false;
                 setBtnLoading(btnDuyetXe, false, "Đang duyệt...", "Duyệt xe");
+            } else if (cb === "huyDuyetCallback") {
+                isSubmittingHuy = false;
+                setBtnLoading(btnHuyDuyet, false, "Đang hủy...", "Hủy duyệt");
             } else if (cb === "dangKyTable") {
                 setBtnLoading(btnRefreshDangKy, false, "Đang tải...", "Làm mới");
                 dangKyStatus.textContent = "Lỗi tải bảng: " + message;
@@ -705,6 +766,7 @@
 
         function populateCarDatalist(carList) {
             const currentPlate = plateNumber.value;
+            const currentHuyPlate = huyPlateNumber.value;
             const dataList1 = document.getElementById("filterPlateNumbers");
             const dataList2 = document.getElementById("filterPlateNumbersTongHop");
 
@@ -724,6 +786,8 @@
 
             plateNumber.innerHTML = selectHtml;
             if (currentPlate) plateNumber.value = currentPlate;
+            huyPlateNumber.innerHTML = selectHtml;
+            if (currentHuyPlate) huyPlateNumber.value = currentHuyPlate;
             dataList1.innerHTML = listHtml;
             dataList2.innerHTML = listHtml;
         }
@@ -788,7 +852,7 @@
 
         function loadDuyetXe() {
             setBtnLoading(btnRefreshDuyet, true, "Đang tải...", "Làm mới danh sách");
-            unapprovedTable.innerHTML = '<tr><td colspan="7" style="color:#999; padding:20px;">Đang tải danh sách chưa duyệt...</td></tr>';
+            unapprovedTable.innerHTML = '<tr><td colspan="8" style="color:#999; padding:20px;">Đang tải danh sách chưa duyệt...</td></tr>';
             jsonp(CONFIG.API + "?action=getDuyetInit", "duyetInit");
         }
 
@@ -875,7 +939,7 @@
             if (cb === "duyetInit") {
                 setBtnLoading(btnRefreshDuyet, false, "Đang tải...", "Làm mới danh sách");
                 if (!data || !Array.isArray(data.unapproved)) {
-                    unapprovedTable.innerHTML = '<tr><td colspan="7" style="color:#c00; padding:20px;">Lỗi tải danh sách chưa duyệt. Hãy kiểm tra bản deploy ma.gs.</td></tr>';
+                    unapprovedTable.innerHTML = '<tr><td colspan="8" style="color:#c00; padding:20px;">Lỗi tải danh sách chưa duyệt. Hãy kiểm tra bản deploy ma.gs.</td></tr>';
                     return;
                 }
                 if (Array.isArray(data.duyetNames)) {
@@ -954,6 +1018,27 @@
                 } else {
                     alert("❌ Lỗi: " + (data?.message || "Không xác định"));
                 }
+                return;
+            }
+
+            if (cb === "huyDuyetCallback") {
+                isSubmittingHuy = false;
+                setBtnLoading(btnHuyDuyet, false, "Đang hủy...", "Hủy duyệt");
+                if (data && data.status === "success") {
+                    alert("✅ " + data.message);
+                    huyPass.value = "";
+                    // Tải lại danh sách chưa duyệt để đồng bộ lại trạng thái duyệt & số Lần
+                    loadDuyetXe();
+                    // Cập nhật lại lastKmByCar ngầm (phòng trường hợp chuyến vừa hủy là chuyến Km gần nhất)
+                    initFormOnly();
+                    // Nếu bảng Đăng ký đã tải thì loại bỏ ngay dòng vừa hủy
+                    if (dangKyLoaded && data.id) {
+                        dangKyRecords = dangKyRecords.filter(r => r.id !== String(data.id));
+                        renderDangKyTable(dangKyRecords);
+                    }
+                } else {
+                    alert("❌ Lỗi: " + (data?.message || "Không xác định"));
+                }
             }
         }
 
@@ -993,7 +1078,7 @@
         // ===== RENDER TABLES =====
         function renderDangKyTable(data) {
             if (!data || data.length === 0) {
-                recordsTable.innerHTML = '<tr><td colspan="8" style="color:#888; padding:20px;">Không có dữ liệu trong khoảng lọc.</td></tr>';
+                recordsTable.innerHTML = '<tr><td colspan="9" style="color:#888; padding:20px;">Không có dữ liệu trong khoảng lọc.</td></tr>';
                 return;
             }
             const len = Math.min(data.length, CONFIG.TABLE_LIMIT);
@@ -1005,6 +1090,7 @@
                     <td>${r.stt}</td>
                     <td>${r.day}</td>
                     <td>${r.plateNumber}</td>
+                    <td>${formatLanBadge(r.lan)}</td>
                     <td>${r.driverName}</td>
                     <td>${formatNumber(r.fuelAmount)}</td>
                     <td>${formatNumber(r.endKm)}</td>
@@ -1020,7 +1106,7 @@
 
             if (!data || data.length === 0) {
                 unapprovedTable.innerHTML =
-                    '<tr><td colspan="7" style="color:#999; padding:20px;">Không có xe nào cần duyệt</td></tr>';
+                    '<tr><td colspan="8" style="color:#999; padding:20px;">Không có xe nào cần duyệt</td></tr>';
                 unapprovedCount.textContent = "Tổng: 0 xe chưa duyệt";
                 return;
             }
@@ -1032,11 +1118,12 @@
                 const r = data[i];
                 const isSelected = selectedRecord && selectedRecord.id === r.id;
                 parts[i] = `<tr class="${isSelected ? "selected-row" : ""}" style="cursor:pointer"
-                        data-id="${r.id}" data-stt="${r.stt}" data-plate="${r.plateNumber}" data-date="${r.day}">
+                        data-id="${r.id}" data-stt="${r.stt}" data-plate="${r.plateNumber}" data-date="${r.day}" data-lan="${r.lan}">
                     <td><input type="radio" name="selectRow" value="${r.id}" ${isSelected ? "checked" : ""}></td>
                     <td>${r.stt}</td>
                     <td>${r.day}</td>
                     <td>${r.plateNumber}</td>
+                    <td>${formatLanBadge(r.lan)}</td>
                     <td>${r.driverName}</td>
                     <td>${formatNumber(r.fuelAmount)}</td>
                     <td>${r.createdAtShort}</td>
@@ -1060,12 +1147,14 @@
                 stt: Number(tr.dataset.stt),
                 id: tr.dataset.id,
                 plateNumber: tr.dataset.plate,
-                date: tr.dataset.date
+                date: tr.dataset.date,
+                lan: Number(tr.dataset.lan) || 1
             };
 
             duyetInfo.style.display = "block";
             selectedCarEl.textContent = selectedRecord.plateNumber;
             selectedDateEl.textContent = selectedRecord.date;
+            selectedLanEl.textContent = "Lần " + selectedRecord.lan;
 
             if (lastSelectedRowEl && lastSelectedRowEl !== tr) {
                 lastSelectedRowEl.classList.remove("selected-row");
@@ -1117,6 +1206,54 @@
             jsonp(
                 CONFIG.API + "?action=duyetXe&data=" + encodeURIComponent(JSON.stringify(payload)),
                 "duyetXeCallback"
+            );
+        }
+
+        function huyDuyet() {
+            if (isSubmittingHuy) return;
+
+            const plate = huyPlateNumber.value.trim();
+            const dateVal = huyDate.value;
+            const lanVal = Number(huyLan.value) || 0;
+            const passVal = huyPass.value.trim();
+
+            if (!plate) {
+                alert("Vui lòng chọn biển số xe cần hủy.");
+                huyPlateNumber.focus();
+                return;
+            }
+            if (!dateVal) {
+                alert("Vui lòng chọn ngày cần hủy.");
+                huyDate.focus();
+                return;
+            }
+            if (lanVal < 1) {
+                alert("Vui lòng chọn lần cần hủy.");
+                huyLan.focus();
+                return;
+            }
+            if (passVal !== "1936") {
+                alert("❌ Mật khẩu hủy không đúng!");
+                huyPass.value = "";
+                huyPass.focus();
+                return;
+            }
+
+            const ok = confirm(`Xác nhận HỦY chuyến:\n- Xe: ${plate}\n- Ngày: ${dateVal}\n- Lần: ${lanVal}\n\nTrạng thái duyệt sẽ chuyển thành HUY và loại khỏi toàn bộ báo cáo.`);
+            if (!ok) return;
+
+            const payload = {
+                plateNumber: plate,
+                date: dateVal,
+                lan: lanVal,
+                pass: passVal
+            };
+
+            isSubmittingHuy = true;
+            setBtnLoading(btnHuyDuyet, true, "Đang hủy...", "Hủy duyệt");
+            jsonp(
+                CONFIG.API + "?action=huyDuyet&data=" + encodeURIComponent(JSON.stringify(payload)),
+                "huyDuyetCallback"
             );
         }
 
@@ -1379,10 +1516,10 @@
                 alert("Chưa có dữ liệu để xuất. Vui lòng bấm 'Làm mới' trước.");
                 return;
             }
-            const lines = ["Date,Car,Driver,Liters,Km,Khai Km,Created Time"];
+            const lines = ["Date,Car,Lan,Driver,Liters,Km,Khai Km,Created Time"];
             for (let i = 0; i < list.length; i++) {
                 const r = list[i];
-                lines.push(`${r.day},${r.plateNumber},${r.driverName},${r.fuelAmount},${r.endKm},${r.kDate || ""},${r.createdAtShort}`);
+                lines.push(`${r.day},${r.plateNumber},Lan ${r.lan || 1},${r.driverName},${r.fuelAmount},${r.endKm},${r.kDate || ""},${r.createdAtShort}`);
             }
             downloadCsv(lines.join("\n"), "fuel_report.csv");
         }
