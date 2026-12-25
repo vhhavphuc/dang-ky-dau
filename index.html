@@ -249,13 +249,34 @@
             transform: translateX(20px);
         }
 
+        /* Layout nhiều cột gọn gàng cho form & bộ lọc */
+        .form-grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px 14px;
+            align-items: end;
+            margin-bottom: 10px;
+        }
+        .form-field { min-width: 0; }
+        .form-field input,
+        .form-field select { margin-bottom: 0; }
+        .form-actions {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 6px;
+        }
+        .form-actions button { margin: 0; }
+
         /* Responsive cho Mobile & Tablet */
         @media (max-width: 900px) {
             .grid { grid-template-columns: 1fr; }
+            .form-grid-3 { grid-template-columns: repeat(2, 1fr); }
             .dashboard { grid-template-columns: repeat(2, 1fr); gap: 10px; }
         }
         @media (max-width: 600px) {
             body { padding: 10px; }
+            .form-grid-3 { grid-template-columns: 1fr; gap: 8px; }
             h2 { font-size: 17px; margin-bottom: 12px; line-height: 1.35; }
             h3 { font-size: 16px; margin-top: 0; }
             .card { padding: 14px 12px; margin-bottom: 14px; border-radius: 10px; }
@@ -297,30 +318,58 @@
             <div class="card">
                 <h3 data-i18n="regTitle">Đăng ký lấy dầu</h3>
                 <form id="fuelForm">
-                    <label id="FuelDateLabel" data-i18n="fuelDateLabel">Ngày cần lấy dầu</label>
-                    <input id="fuelDate" type="date" required>
-                    <select id="driverName" required>
-                        <option value="" data-i18n="selectDriver">Chọn số thẻ lái xe</option>
-                    </select>
-                    <select id="plateNumber" required>
-                        <option value="" data-i18n="selectPlate">Chọn biển số xe</option>
-                    </select>
-                    <input id="fuelAmount" type="number" data-i18n-placeholder="fuelAmountPh" placeholder="Số lít dầu đăng ký" required>
-                    <label id="kDateLabel" data-i18n="kDateLabel">Km cuối ngày</label>
-                    <input id="kDate" type="date" required>
-                    <label id="prevKmLabel" data-i18n="prevKmLabel">Số Km cuối ngày</label>
-                    <input id="prevKm" type="number" data-i18n-placeholder="prevKmPh" placeholder="Nhập Km cuối ngày" required>
-                    <button type="submit" id="btnSubmitFuel" data-i18n="btnSubmit">Đăng ký</button>
+                    <div class="form-grid-3">
+                        <div class="form-field">
+                            <label id="FuelDateLabel" data-i18n="fuelDateLabel">Ngày cần lấy dầu</label>
+                            <input id="fuelDate" type="date" required>
+                        </div>
+                        <div class="form-field">
+                            <label for="driverName" data-i18n="driverLabel">Số thẻ lái xe</label>
+                            <select id="driverName" required>
+                                <option value="" data-i18n="selectDriver">Chọn số thẻ lái xe</option>
+                            </select>
+                        </div>
+                        <div class="form-field">
+                            <label for="plateNumber" data-i18n="plateLabel">Biển số xe</label>
+                            <select id="plateNumber" required>
+                                <option value="" data-i18n="selectPlate">Chọn biển số xe</option>
+                            </select>
+                        </div>
+                        <div class="form-field">
+                            <label for="fuelAmount" data-i18n="fuelAmountLabel">Số lít dầu đăng ký</label>
+                            <input id="fuelAmount" type="number" data-i18n-placeholder="fuelAmountPh" placeholder="Số lít dầu đăng ký" required>
+                        </div>
+                        <div class="form-field">
+                            <label id="kDateLabel" data-i18n="kDateLabel">Km cuối ngày</label>
+                            <input id="kDate" type="date" required>
+                        </div>
+                        <div class="form-field">
+                            <label id="prevKmLabel" data-i18n="prevKmLabel">Số Km cuối ngày</label>
+                            <input id="prevKm" type="number" data-i18n-placeholder="prevKmPh" placeholder="Nhập Km cuối ngày" required>
+                        </div>
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" id="btnSubmitFuel" data-i18n="btnSubmit">Đăng ký</button>
+                    </div>
                 </form>
             </div>
 
             <div class="card">
                 <h3 data-i18n="filterDetailTitle">Bộ lọc bảng chi tiết</h3>
-                <label data-i18n="startDateLabel">Ngày bắt đầu</label>
-                <input type="date" id="startDate">
-                <label data-i18n="endDateLabel">Ngày kết thúc</label>
-                <input type="date" id="endDate">
-                <input id="filterCar" list="filterPlateNumbers" data-i18n-placeholder="allCarsPh" placeholder="Tất cả xe">
+                <div class="form-grid-3">
+                    <div class="form-field">
+                        <label data-i18n="startDateLabel">Ngày bắt đầu</label>
+                        <input type="date" id="startDate">
+                    </div>
+                    <div class="form-field">
+                        <label data-i18n="endDateLabel">Ngày kết thúc</label>
+                        <input type="date" id="endDate">
+                    </div>
+                    <div class="form-field">
+                        <label data-i18n="plateLabel">Biển số xe</label>
+                        <input id="filterCar" list="filterPlateNumbers" data-i18n-placeholder="allCarsPh" placeholder="Tất cả xe">
+                    </div>
+                </div>
                 <datalist id="filterPlateNumbers">
                     <option value="">
                     <option value="88LD-00031"><option value="88LD-0093"><option value="88LD-01303">
@@ -330,11 +379,13 @@
                     <option value="88A-75215"><option value="88B-10174"><option value="88A-84130">
                     <option value="88B-10048"><option value="88B-10047"><option value="88A-84590">
                 </datalist>
-                <button id="btnRefreshDangKy" class="btn-refresh" onclick="loadDangKyTable()" data-i18n="btnRefresh">Làm mới</button>
-                <button onclick="loadDangKyTable()" data-i18n="btnFilter">Lọc</button>
-                <button onclick="filterToday()" data-i18n="btnToday">Hôm nay</button>
-                <button onclick="clearFilter()" data-i18n="btnClearFilter">Bỏ lọc</button>
-                <button onclick="exportExcel('DangKy')" data-i18n="btnExportExcel">Xuất Excel</button>
+                <div class="form-actions">
+                    <button id="btnRefreshDangKy" class="btn-refresh" onclick="loadDangKyTable()" data-i18n="btnRefresh">Làm mới</button>
+                    <button onclick="loadDangKyTable()" data-i18n="btnFilter">Lọc</button>
+                    <button onclick="filterToday()" data-i18n="btnToday">Hôm nay</button>
+                    <button onclick="clearFilter()" data-i18n="btnClearFilter">Bỏ lọc</button>
+                    <button onclick="exportExcel('DangKy')" data-i18n="btnExportExcel">Xuất Excel</button>
+                </div>
                 <p id="dangKyStatus" class="status-hint" data-i18n="dangKyInitHint">Chưa tải bảng chi tiết — bấm "Làm mới" hoặc "Lọc" để xem.</p>
             </div>
 
@@ -370,11 +421,20 @@
                 <div class="section-header">
                     <h3 data-i18n="block1Title">Khối 1: Bộ lọc KPI & Biểu đồ theo ngày / xe</h3>
                 </div>
-                <label data-i18n="startDateLabel">Ngày bắt đầu</label>
-                <input type="date" id="startDateTongHop">
-                <label data-i18n="endDateLabel">Ngày kết thúc</label>
-                <input type="date" id="endDateTongHop">
-                <input id="filterCarTongHop" list="filterPlateNumbersTongHop" data-i18n-placeholder="allCarsPh" placeholder="Tất cả xe">
+                <div class="form-grid-3">
+                    <div class="form-field">
+                        <label data-i18n="startDateLabel">Ngày bắt đầu</label>
+                        <input type="date" id="startDateTongHop">
+                    </div>
+                    <div class="form-field">
+                        <label data-i18n="endDateLabel">Ngày kết thúc</label>
+                        <input type="date" id="endDateTongHop">
+                    </div>
+                    <div class="form-field">
+                        <label data-i18n="plateLabel">Biển số xe</label>
+                        <input id="filterCarTongHop" list="filterPlateNumbersTongHop" data-i18n-placeholder="allCarsPh" placeholder="Tất cả xe">
+                    </div>
+                </div>
                 <datalist id="filterPlateNumbersTongHop">
                     <option value="">
                     <option value="88LD-00031"><option value="88LD-0093"><option value="88LD-01303">
@@ -384,10 +444,12 @@
                     <option value="88A-75215"><option value="88B-10174"><option value="88A-84130">
                     <option value="88B-10048"><option value="88B-10047"><option value="88A-84590">
                 </datalist>
-                <button id="btnRefreshBlock1" class="btn-refresh" onclick="loadTongHopBlock1()" data-i18n="btnRefreshBlock1">Làm mới KPI & Biểu đồ ngày/xe</button>
-                <button onclick="filterTodayTongHop()" data-i18n="btnToday">Hôm nay</button>
-                <button onclick="clearFilterTongHop()" data-i18n="btnClearFilter">Bỏ lọc</button>
-                <button onclick="exportExcel('TongHop')" data-i18n="btnExportExcel">Xuất Excel</button>
+                <div class="form-actions">
+                    <button id="btnRefreshBlock1" class="btn-refresh" onclick="loadTongHopBlock1()" data-i18n="btnRefreshBlock1">Làm mới KPI & Biểu đồ ngày/xe</button>
+                    <button onclick="filterTodayTongHop()" data-i18n="btnToday">Hôm nay</button>
+                    <button onclick="clearFilterTongHop()" data-i18n="btnClearFilter">Bỏ lọc</button>
+                    <button onclick="exportExcel('TongHop')" data-i18n="btnExportExcel">Xuất Excel</button>
+                </div>
                 <p id="block1Status" class="status-hint" data-i18n="block1InitHint">Chưa tải dữ liệu — bấm "Làm mới KPI & Biểu đồ ngày/xe" để xem.</p>
             </div>
 
@@ -538,6 +600,9 @@
                 tabDuyetXe: "DUYỆT XE",
                 regTitle: "Đăng ký lấy dầu",
                 fuelDateLabel: "Ngày cần lấy dầu",
+                driverLabel: "Số thẻ lái xe",
+                plateLabel: "Biển số xe",
+                fuelAmountLabel: "Số lít dầu đăng ký",
                 selectDriver: "Chọn số thẻ lái xe",
                 selectPlate: "Chọn biển số xe",
                 fuelAmountPh: "Số lít dầu đăng ký",
@@ -620,6 +685,9 @@
                 tabDuyetXe: "車輛核准",
                 regTitle: "登記領油",
                 fuelDateLabel: "預計領油日期",
+                driverLabel: "司機卡號",
+                plateLabel: "車牌號碼",
+                fuelAmountLabel: "登記領油公升數",
                 selectDriver: "選擇司機卡號",
                 selectPlate: "選擇車牌號碼",
                 fuelAmountPh: "登記領油公升數",
